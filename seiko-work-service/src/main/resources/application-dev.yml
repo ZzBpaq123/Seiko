@@ -21,7 +21,7 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
-      database: ${WORK_REDIS_DATABASE:2}
+      database: ${REDIS_DATABASE:10}
       password: ${REDIS_PASSWORD:}
       timeout: 3000ms
       lettuce:
