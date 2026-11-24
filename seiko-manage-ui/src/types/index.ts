@@ -375,6 +375,21 @@ export interface FootprintCreateDTO {
   lng?: number;
 }
 
+export interface CacheMonitorVO {
+  database: number;
+  keyCount: number;
+  redisVersion: string | null;
+  uptimeSeconds: number | null;
+  connectedClients: number | null;
+  usedMemoryBytes: number | null;
+  maxMemoryBytes: number | null;
+  operationsPerSecond: number | null;
+  keyspaceHits: number | null;
+  keyspaceMisses: number | null;
+  expiredKeys: number | null;
+  evictedKeys: number | null;
+}
+
 // ─── Log ───
 
 export type LogServiceId = "manage" | "blog" | "work";

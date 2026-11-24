@@ -16,7 +16,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.ApplicationContext;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.connection.RedisServerCommands;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -27,6 +30,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 import javax.sql.DataSource;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -34,12 +38,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = {"spring.datasource.password=test-password", "spring.autoconfigure.exclude="
+@SpringBootTest(properties = {"spring.datasource.password=test-password", "spring.data.redis.database=6",
+        "spring.autoconfigure.exclude="
         + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,"
         + "com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration,"
         + "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration,"
@@ -70,6 +78,9 @@ class ManageServiceBoundaryTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private RedisConnectionFactory redisConnectionFactory;
 
     @Test
     void validationErrorKeepsHttp200AndBusinessCode() throws Exception {
@@ -108,7 +119,7 @@ class ManageServiceBoundaryTest {
                 .andExpect(jsonPath("$.data").value(false));
 
         for (String path : new String[]{"/api/manage/post/list", "/api/manage/user/info",
-                "/api/manage/log/runtime?service=manage"}) {
+                "/api/manage/log/runtime?service=manage", "/api/manage/cache/monitor"}) {
             mvc.perform(get(path))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -117,7 +128,7 @@ class ManageServiceBoundaryTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/manage/post/list", "/api/manage/log/runtime?service=work"})
+    @ValueSource(strings = {"/api/manage/post/list", "/api/manage/log/runtime?service=work", "/api/manage/cache/monitor"})
     void managementQueriesRequireAdminRoleEvenAfterLogin(String path) throws Exception {
         try (MockedStatic<StpUtil> stp = mockStatic(StpUtil.class)) {
             stp.when(() -> StpUtil.checkRole("admin")).thenThrow(new NotRoleException("admin"));
@@ -146,5 +157,64 @@ class ManageServiceBoundaryTest {
                     .andExpect(jsonPath("$.data.lines[0]").value(service + " 运行日志"));
             stp.verify(() -> StpUtil.checkRole("admin"));
         }
+    }
+
+    @Test
+    void cacheMonitorReportsSelectedDatabaseSizeAndInstanceMetrics() throws Exception {
+        RedisConnection connection = mock(RedisConnection.class);
+        RedisServerCommands server = mock(RedisServerCommands.class);
+        when(redisConnectionFactory.getConnection()).thenReturn(connection);
+        when(connection.serverCommands()).thenReturn(server);
+        Properties info = new Properties();
+        info.setProperty("db0", "keys=37,expires=2,avg_ttl=5000");
+        info.setProperty("redis_version", "7.2.0");
+        info.setProperty("used_memory", "1048576");
+        info.setProperty("maxmemory", "0");
+        info.setProperty("keyspace_hits", "25");
+        info.setProperty("keyspace_misses", "3");
+        info.setProperty("instantaneous_ops_per_sec", "12");
+        info.setProperty("evicted_keys", "unknown");
+        when(server.info()).thenReturn(info);
+        when(server.dbSize()).thenReturn(0L);
+
+        try (MockedStatic<StpUtil> stp = mockStatic(StpUtil.class)) {
+            mvc.perform(get("/api/manage/cache/monitor"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.code").value(200))
+                    .andExpect(jsonPath("$.data.database").value(6))
+                    .andExpect(jsonPath("$.data.keyCount").value(0))
+                    .andExpect(jsonPath("$.data.redisVersion").value("7.2.0"))
+                    .andExpect(jsonPath("$.data.usedMemoryBytes").value(1048576))
+                    .andExpect(jsonPath("$.data.maxMemoryBytes").value(0))
+                    .andExpect(jsonPath("$.data.keyspaceHits").value(25))
+                    .andExpect(jsonPath("$.data.keyspaceMisses").value(3))
+                    .andExpect(jsonPath("$.data.operationsPerSecond").value(12))
+                    .andExpect(jsonPath("$.data.connectedClients").doesNotExist())
+                    .andExpect(jsonPath("$.data.evictedKeys").doesNotExist())
+                    .andExpect(jsonPath("$.data.db0").doesNotExist());
+            stp.verify(() -> StpUtil.checkRole("admin"));
+        }
+        verify(connection).close();
+    }
+
+    @Test
+    void cacheMonitorReportsRedisFailureAndReleasesConnection() throws Exception {
+        RedisConnection connection = mock(RedisConnection.class);
+        RedisServerCommands server = mock(RedisServerCommands.class);
+        when(redisConnectionFactory.getConnection()).thenReturn(connection);
+        when(connection.serverCommands()).thenReturn(server);
+        when(server.info()).thenThrow(new DataAccessResourceFailureException("Redis unavailable"));
+
+        try (MockedStatic<StpUtil> stp = mockStatic(StpUtil.class)) {
+            mvc.perform(get("/api/manage/cache/monitor"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.code").value(500))
+                    .andExpect(jsonPath("$.message").value("无法读取 Redis 监控数据，请检查连接和监控命令权限"))
+                    .andExpect(jsonPath("$.data").doesNotExist());
+            stp.verify(() -> StpUtil.checkRole("admin"));
+        }
+        verify(connection).close();
     }
 }

@@ -21,7 +21,7 @@
 
 ## 与博客服务共享的数据
 
-复用已有 seiko_blog 数据库。必须与博客服务使用相同的 BLOG_MYSQL_DATABASE、Redis 地址与 BLOG_REDIS_DATABASE（默认 10），以使内容写入后的缓存失效对公开端生效。工作台使用独立数据库和 Redis 库。
+复用已有 seiko_blog 数据库。管理服务与博客服务共用 BLOG_MYSQL_DATABASE、Redis 地址和 REDIS_DATABASE，使内容写入后公开端的缓存同步失效。工作台使用独立的 MySQL 数据库，三个服务的 Redis 逻辑库默认均为 10。
 
 两个服务的 BLOG_UPLOAD_PATH 应指向同一个绝对目录或共享挂载目录，默认 ./uploads 依赖各自的启动工作目录。管理服务返回当前管理域名下的 /uploads/** 完整上传 URL，并保留该静态资源映射；博客服务也继续提供 /uploads/**，兼容历史文件链接。生产环境使用独立域名时，同步配置博客前台的图片来源。数据库初始化、共享模型与完整环境变量说明见 [博客服务说明](../seiko-blog-service/README.md)。
 
@@ -45,6 +45,12 @@
 三个服务分别写入 `seiko-manage-service.log`、`seiko-blog-service.log` 和 `seiko-work-service.log`。开发环境默认使用当前用户目录下的 `.seiko/logs`，生产环境默认使用启动目录下的 `logs`。若服务使用不同的账号、启动目录或容器，可给三个服务设置 `SEIKO_LOG_DIR`，指向同一个共享日志目录。各服务需要能写入自己的日志，管理服务需要能读取三份日志。
 
 已有独立日志路径的部署可以分别设置 `MANAGE_LOG_FILE`、`BLOG_LOG_FILE` 和 `WORK_LOG_FILE`。将对应的绝对路径提供给写入服务和管理服务即可。
+
+## 缓存监控
+
+管理员可在「系统管理 → 缓存监控」查看 Redis 指标，支持手动刷新和每 5 秒自动刷新。管理接口为 `GET /api/manage/cache/monitor`。
+
+管理服务使用 `DBSIZE` 读取当前逻辑库的键数，使用 `INFO` 读取整个 Redis 实例的内存、命中、吞吐量及连接统计。Redis 账号需要这两个命令的执行权限。
 
 ## 测试
 
