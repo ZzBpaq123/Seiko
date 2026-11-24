@@ -5,6 +5,9 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.seiko.manage.controller.PostManageController;
 import com.seiko.manage.mapper.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 import org.springframework.aop.aspectj.AbstractAspectJAdvice;
 import org.springframework.aop.framework.Advised;
@@ -16,14 +19,19 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import javax.sql.DataSource;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mockStatic;
@@ -43,6 +51,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         ResourceMapper.class, TagMapper.class, UserMapper.class, DataSource.class,
         RedisConnectionFactory.class, StringRedisTemplate.class})
 class ManageServiceBoundaryTest {
+
+    @TempDir
+    static Path logDirectory;
+
+    @DynamicPropertySource
+    static void useTestLogFiles(DynamicPropertyRegistry properties) {
+        properties.add("MANAGE_LOG_FILE", () -> logDirectory.resolve("manage.log").toString());
+        properties.add("BLOG_LOG_FILE", () -> logDirectory.resolve("blog.log").toString());
+        properties.add("WORK_LOG_FILE", () -> logDirectory.resolve("work.log").toString());
+    }
 
     @Autowired
     private ApplicationContext context;
@@ -89,7 +107,8 @@ class ManageServiceBoundaryTest {
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").value(false));
 
-        for (String path : new String[]{"/api/manage/post/list", "/api/manage/user/info"}) {
+        for (String path : new String[]{"/api/manage/post/list", "/api/manage/user/info",
+                "/api/manage/log/runtime?service=manage"}) {
             mvc.perform(get(path))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -97,17 +116,34 @@ class ManageServiceBoundaryTest {
         }
     }
 
-    @Test
-    void managementQueriesRequireAdminRoleEvenAfterLogin() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"/api/manage/post/list", "/api/manage/log/runtime?service=work"})
+    void managementQueriesRequireAdminRoleEvenAfterLogin(String path) throws Exception {
         try (MockedStatic<StpUtil> stp = mockStatic(StpUtil.class)) {
             stp.when(() -> StpUtil.checkRole("admin")).thenThrow(new NotRoleException("admin"));
 
-            mvc.perform(get("/api/manage/post/list"))
+            mvc.perform(get(path))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                     .andExpect(jsonPath("$.code").value(403));
 
             stp.verify(StpUtil::checkLogin);
+            stp.verify(() -> StpUtil.checkRole("admin"));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"manage", "blog", "work"})
+    void adminsCanReadEachRuntimeLog(String service) throws Exception {
+        Files.writeString(logDirectory.resolve(service + ".log"), service + " 运行日志\n");
+        try (MockedStatic<StpUtil> stp = mockStatic(StpUtil.class)) {
+            mvc.perform(get("/api/manage/log/runtime").param("service", service))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.code").value(200))
+                    .andExpect(jsonPath("$.data.fileName").value(service + ".log"))
+                    .andExpect(jsonPath("$.data.available").value(true))
+                    .andExpect(jsonPath("$.data.lines[0]").value(service + " 运行日志"));
             stp.verify(() -> StpUtil.checkRole("admin"));
         }
     }

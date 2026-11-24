@@ -43,3 +43,7 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+
+seiko:
+  log:
+    dir: ${user.home}/.seiko/logs

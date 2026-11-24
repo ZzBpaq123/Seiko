@@ -26,3 +26,7 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+# C:\Users\13021\.seiko\logs
+seiko:
+  log:
+    dir: ${user.home}/.seiko/logs

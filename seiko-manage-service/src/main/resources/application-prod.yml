@@ -25,5 +25,3 @@ logging:
   level:
     com.seiko.manage: WARN
     root: WARN
-  file:
-    name: logs/seiko-manage-service.log

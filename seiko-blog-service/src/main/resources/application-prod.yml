@@ -25,5 +25,3 @@ logging:
   level:
     com.seiko.blog: WARN
     root: WARN
-  file:
-    name: logs/seiko-blog-service.log

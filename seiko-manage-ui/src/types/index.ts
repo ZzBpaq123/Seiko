@@ -377,6 +377,15 @@ export interface FootprintCreateDTO {
 
 // ─── Log ───
 
+export type LogServiceId = "manage" | "blog" | "work";
+
+export interface RuntimeLogVO {
+  fileName: string;
+  available: boolean;
+  truncated: boolean;
+  lines: string[];
+}
+
 /** 日志 VO，对应后端 LogVO */
 export interface LogVO {
   id: number;

@@ -36,6 +36,10 @@ server:
 
 # 日志配置
 logging:
+  file:
+    name: ${BLOG_LOG_FILE:${seiko.log.dir:logs}/seiko-blog-service.log}
+  charset:
+    file: UTF-8
   level:
     com.seiko.blog: INFO
     org.springframework.web: WARN

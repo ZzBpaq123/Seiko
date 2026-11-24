@@ -39,6 +39,10 @@ server:
 
 # 日志配置
 logging:
+  file:
+    name: ${WORK_LOG_FILE:${seiko.log.dir:logs}/seiko-work-service.log}
+  charset:
+    file: UTF-8
   level:
     com.seiko.work: INFO
     org.springframework.web: WARN
