@@ -6,6 +6,7 @@ import { getCacheMonitor } from "@/api/cache";
 import PageHeader from "@/components/PageHeader";
 import PageLoading from "@/components/PageLoading";
 import type { CacheMonitorVO } from "@/types";
+import CacheKeyPanel from "./CacheKeyPanel";
 
 const number = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
@@ -147,6 +148,7 @@ export default function CacheMonitorPage() {
         </p>
       )}
       {result.data ? <CacheMetrics data={result.data} /> : loading && <PageLoading />}
+      <CacheKeyPanel onDelete={() => setRevision((value) => value + 1)} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import cn.dev33.satoken.exception.NotRoleException;
 import cn.dev33.satoken.stp.StpUtil;
 import com.seiko.manage.controller.PostManageController;
 import com.seiko.manage.mapper.*;
+import io.lettuce.core.output.KeyScanOutput;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,7 +20,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.connection.RedisKeyCommands;
 import org.springframework.data.redis.connection.RedisServerCommands;
+import org.springframework.data.redis.connection.lettuce.LettuceConnection;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -28,12 +31,17 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import javax.sql.DataSource;
+import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -119,7 +127,7 @@ class ManageServiceBoundaryTest {
                 .andExpect(jsonPath("$.data").value(false));
 
         for (String path : new String[]{"/api/manage/post/list", "/api/manage/user/info",
-                "/api/manage/log/runtime?service=manage", "/api/manage/cache/monitor"}) {
+                "/api/manage/log/runtime?service=manage", "/api/manage/cache/monitor", "/api/manage/cache/keys"}) {
             mvc.perform(get(path))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -128,7 +136,8 @@ class ManageServiceBoundaryTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/manage/post/list", "/api/manage/log/runtime?service=work", "/api/manage/cache/monitor"})
+    @ValueSource(strings = {"/api/manage/post/list", "/api/manage/log/runtime?service=work",
+            "/api/manage/cache/monitor", "/api/manage/cache/keys"})
     void managementQueriesRequireAdminRoleEvenAfterLogin(String path) throws Exception {
         try (MockedStatic<StpUtil> stp = mockStatic(StpUtil.class)) {
             stp.when(() -> StpUtil.checkRole("admin")).thenThrow(new NotRoleException("admin"));
@@ -216,5 +225,79 @@ class ManageServiceBoundaryTest {
             stp.verify(() -> StpUtil.checkRole("admin"));
         }
         verify(connection).close();
+    }
+
+    @Test
+    void scansOneBatchAndPreservesUnsignedCursorsAndBinaryNames() throws Exception {
+        LettuceConnection connection = mock(LettuceConnection.class);
+        when(redisConnectionFactory.getConnection()).thenReturn(connection);
+        String next = "18446744073709551615";
+        when(connection.execute(eq("SCAN"), any(KeyScanOutput.class), any(byte[][].class))).thenAnswer(invocation -> {
+            KeyScanOutput<?, ?> output = invocation.getArgument(1);
+            byte[][] args = (byte[][]) invocation.getRawArguments()[2];
+            String start = new String(args[0], UTF_8);
+            assertThat(args.length).isEqualTo(5);
+            assertThat(new String(args[2], UTF_8)).isEqualTo("*文\\*\\?\\[x\\]\\\\*");
+            if (start.equals("0")) {
+                output.set(ByteBuffer.wrap(next.getBytes(UTF_8)));
+            } else {
+                assertThat(start).isEqualTo(next);
+                output.set(ByteBuffer.wrap("0".getBytes(UTF_8)));
+                output.set(ByteBuffer.wrap("中文".getBytes(UTF_8)));
+                output.set(ByteBuffer.wrap("中文".getBytes(UTF_8)));
+                output.set(ByteBuffer.wrap(new byte[]{(byte) 0xff}));
+            }
+            return output.get();
+        });
+        try (MockedStatic<StpUtil> ignored = mockStatic(StpUtil.class)) {
+            mvc.perform(get("/api/manage/cache/keys").param("keyword", "文*?[x]\\"))
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.data.database").value(6))
+                    .andExpect(jsonPath("$.data.nextCursor").value(next))
+                    .andExpect(jsonPath("$.data.keys").isEmpty());
+            mvc.perform(get("/api/manage/cache/keys").param("cursor", next).param("keyword", "文*?[x]\\"))
+                    .andExpect(jsonPath("$.data.nextCursor").value("0"))
+                    .andExpect(jsonPath("$.data.keys.length()").value(2))
+                    .andExpect(jsonPath("$.data.keys[0].name").value("中文"))
+                    .andExpect(jsonPath("$.data.keys[1].name").value("/w=="))
+                    .andExpect(jsonPath("$.data.keys[1].base64").value(true));
+        }
+    }
+
+    @Test
+    void cacheKeyDeletionRequiresAdminAndTargetsOnlyTheExactName() throws Exception {
+        var request = delete("/api/manage/cache/key").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\" 空格:*?/# \"}");
+        mvc.perform(request).andExpect(jsonPath("$.code").value(401));
+        try (MockedStatic<StpUtil> stp = mockStatic(StpUtil.class)) {
+            stp.when(() -> StpUtil.checkRole("admin")).thenThrow(new NotRoleException("admin"));
+            mvc.perform(request).andExpect(jsonPath("$.code").value(403));
+        }
+        RedisConnection connection = mock(RedisConnection.class);
+        RedisKeyCommands keys = mock(RedisKeyCommands.class);
+        when(redisConnectionFactory.getConnection()).thenReturn(connection);
+        when(connection.keyCommands()).thenReturn(keys);
+        when(keys.unlink(" 空格:*?/# ".getBytes(UTF_8))).thenReturn(1L, 0L);
+        when(keys.unlink(new byte[]{(byte) 0xff})).thenReturn(1L);
+        try (MockedStatic<StpUtil> ignored = mockStatic(StpUtil.class)) {
+            mvc.perform(request).andExpect(jsonPath("$.data").value(true));
+            mvc.perform(request).andExpect(jsonPath("$.data").value(false));
+            mvc.perform(delete("/api/manage/cache/key").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"name\":\"/w==\",\"base64\":true}"))
+                    .andExpect(jsonPath("$.data").value(true));
+        }
+    }
+
+    @Test
+    void rejectsInvalidCursorAndKeyBeforeContactingRedis() throws Exception {
+        try (MockedStatic<StpUtil> ignored = mockStatic(StpUtil.class)) {
+            mvc.perform(get("/api/manage/cache/keys").param("cursor", "18446744073709551616"))
+                    .andExpect(jsonPath("$.code").value(400));
+            for (String body : new String[]{"{}", "{\"name\":\"!\",\"base64\":true}", "{\"name\":\"\\ud800\"}"}) {
+                mvc.perform(delete("/api/manage/cache/key").contentType(MediaType.APPLICATION_JSON).content(body))
+                        .andExpect(jsonPath("$.code").value(400));
+            }
+        }
+        verify(redisConnectionFactory, org.mockito.Mockito.never()).getConnection();
     }
 }

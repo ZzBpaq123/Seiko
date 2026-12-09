@@ -390,6 +390,17 @@ export interface CacheMonitorVO {
   evictedKeys: number | null;
 }
 
+export interface CacheKeyName {
+  name: string;
+  base64: boolean;
+}
+
+export interface CacheKeyPage {
+  database: number;
+  nextCursor: string;
+  keys: CacheKeyName[];
+}
+
 // ─── Log ───
 
 export type LogServiceId = "manage" | "blog" | "work";

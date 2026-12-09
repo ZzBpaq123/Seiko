@@ -52,6 +52,8 @@
 
 管理服务使用 `DBSIZE` 读取当前逻辑库的键数，使用 `INFO` 读取整个 Redis 实例的内存、命中、吞吐量及连接统计。Redis 账号需要这两个命令的执行权限。
 
+页面中的「缓存键」通过 `GET /api/manage/cache/keys` 分批扫描当前逻辑库，支持按键名片段搜索。点击「加载更多」可继续浏览。管理员可从列表选择键，也可输入完整键名，确认后通过 `DELETE /api/manage/cache/key` 删除单个键。Redis 账号需要 `SCAN` 和 `UNLINK` 权限。
+
 ## 测试
 
     mvn -pl seiko-manage-service -am test
