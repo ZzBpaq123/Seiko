@@ -3,7 +3,7 @@ package com.seiko.manage.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seiko.common.annotation.OperationLog;
 import com.seiko.common.result.Result;
-import com.seiko.blog.dto.AlbumDTO;
+import com.seiko.manage.dto.AlbumDTO;
 import com.seiko.manage.service.AlbumService;
 import com.seiko.blog.vo.AlbumVO;
 import io.swagger.v3.oas.annotations.Operation;

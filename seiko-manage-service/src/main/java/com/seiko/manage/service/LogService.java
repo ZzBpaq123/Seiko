@@ -1,8 +1,8 @@
 package com.seiko.manage.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seiko.blog.dto.LogDTO;
-import com.seiko.blog.vo.LogVO;
+import com.seiko.manage.dto.LogDTO;
+import com.seiko.manage.vo.LogVO;
 
 import java.util.List;
 

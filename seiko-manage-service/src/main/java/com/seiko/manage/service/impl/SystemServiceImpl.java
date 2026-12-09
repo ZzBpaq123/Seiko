@@ -1,7 +1,7 @@
 package com.seiko.manage.service.impl;
 
 import com.seiko.manage.service.SystemService;
-import com.seiko.blog.vo.SystemInfoVO;
+import com.seiko.manage.vo.SystemInfoVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.RedisConnection;

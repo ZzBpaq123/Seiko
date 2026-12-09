@@ -1,7 +1,7 @@
 package com.seiko.manage.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seiko.blog.dto.FootprintDTO;
+import com.seiko.manage.dto.FootprintDTO;
 import com.seiko.blog.vo.FootprintVO;
 
 import java.util.List;

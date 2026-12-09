@@ -9,7 +9,7 @@ import com.seiko.common.annotation.OperationLog;
 import com.seiko.common.constant.LogConstant;
 import com.seiko.common.log.LogContext;
 import com.seiko.common.result.Result;
-import com.seiko.blog.entity.Log;
+import com.seiko.manage.entity.Log;
 import com.seiko.manage.task.AsyncLogTask;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

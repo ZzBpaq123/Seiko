@@ -1,7 +1,7 @@
 package com.seiko.manage.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.seiko.blog.entity.Notice;
+import com.seiko.manage.entity.Notice;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

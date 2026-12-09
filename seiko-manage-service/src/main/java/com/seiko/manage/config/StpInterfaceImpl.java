@@ -2,7 +2,7 @@ package com.seiko.manage.config;
 
 import cn.dev33.satoken.stp.StpInterface;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.seiko.blog.entity.User;
+import com.seiko.manage.entity.User;
 import com.seiko.manage.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

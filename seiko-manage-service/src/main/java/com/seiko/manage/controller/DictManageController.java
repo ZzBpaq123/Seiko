@@ -1,11 +1,11 @@
 package com.seiko.manage.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seiko.blog.dto.DictItemDTO;
-import com.seiko.blog.dto.DictTypeDTO;
+import com.seiko.manage.dto.DictItemDTO;
+import com.seiko.manage.dto.DictTypeDTO;
 import com.seiko.manage.service.DictService;
-import com.seiko.blog.vo.DictItemVO;
-import com.seiko.blog.vo.DictTypeVO;
+import com.seiko.manage.vo.DictItemVO;
+import com.seiko.manage.vo.DictTypeVO;
 import com.seiko.common.annotation.OperationLog;
 import com.seiko.common.result.Result;
 import io.swagger.v3.oas.annotations.Operation;

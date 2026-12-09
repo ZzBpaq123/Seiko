@@ -11,7 +11,7 @@
 | MySQL 数据库 | seiko_blog | seiko_blog | seiko_work |
 | Redis 库 | 10 | 10 | 2（开发环境） |
 
-博客与管理服务分别依赖 seiko-common，不互相依赖。共享的实体、DTO、VO 和枚举位于 seiko-common/src/main/java/com/seiko/blog/，保留原包名，以兼容现有 Redis 缓存中的类型信息。控制器、业务服务、Mapper 和运行配置分别位于各自模块中。
+博客与管理服务分别在各自的模块内维护实体、DTO、VO 和枚举，通过 seiko-common 复用基础组件。Redis 缓存值包含完整 Java 类名，因此管理端用于缓存的 VO 保留 com.seiko.blog.vo 包名。修改两端共用的缓存字段时，需同步更新两端对应的 VO。
 
 两个服务必须连接同一博客数据库和 Redis 实例/库，使管理端修改内容后可以失效公开端缓存；通过 BLOG_MYSQL_DATABASE、BLOG_REDIS_DATABASE 统一配置。工作台继续使用独立的数据源和 Redis 库。博客服务不加载管理控制器、登录鉴权或管理日志任务。
 

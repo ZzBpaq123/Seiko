@@ -1,8 +1,8 @@
 package com.seiko.manage.service;
 
-import com.seiko.blog.vo.CreationTrendVO;
-import com.seiko.blog.vo.ReadTrendVO;
-import com.seiko.blog.vo.StatsVO;
+import com.seiko.manage.vo.CreationTrendVO;
+import com.seiko.manage.vo.ReadTrendVO;
+import com.seiko.manage.vo.StatsVO;
 
 import java.util.List;
 

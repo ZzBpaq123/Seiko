@@ -4,7 +4,7 @@ import com.seiko.common.annotation.OperationLog;
 import com.seiko.common.result.Result;
 import com.seiko.manage.config.UploadConfig;
 import com.seiko.manage.service.FileStorageService;
-import com.seiko.blog.vo.UploadVO;
+import com.seiko.manage.vo.UploadVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

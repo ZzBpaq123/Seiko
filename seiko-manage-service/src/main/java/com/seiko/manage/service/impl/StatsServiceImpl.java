@@ -2,17 +2,17 @@ package com.seiko.manage.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.seiko.blog.entity.Post;
+import com.seiko.manage.entity.Post;
 import com.seiko.manage.mapper.AlbumMapper;
 import com.seiko.manage.mapper.CommentMapper;
 import com.seiko.manage.mapper.LogMapper;
 import com.seiko.manage.mapper.PhotoMapper;
 import com.seiko.manage.mapper.PostMapper;
 import com.seiko.manage.service.StatsService;
-import com.seiko.blog.vo.CreationTrendVO;
-import com.seiko.blog.vo.DateCountVO;
-import com.seiko.blog.vo.ReadTrendVO;
-import com.seiko.blog.vo.StatsVO;
+import com.seiko.manage.vo.CreationTrendVO;
+import com.seiko.manage.vo.DateCountVO;
+import com.seiko.manage.vo.ReadTrendVO;
+import com.seiko.manage.vo.StatsVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

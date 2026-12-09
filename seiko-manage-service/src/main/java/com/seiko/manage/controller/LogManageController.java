@@ -2,7 +2,7 @@ package com.seiko.manage.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seiko.manage.service.LogService;
-import com.seiko.blog.vo.LogVO;
+import com.seiko.manage.vo.LogVO;
 import com.seiko.common.annotation.OperationLog;
 import com.seiko.common.result.Result;
 import com.seiko.manage.service.RuntimeLogService;

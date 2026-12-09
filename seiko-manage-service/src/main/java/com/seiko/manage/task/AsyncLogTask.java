@@ -1,7 +1,7 @@
 package com.seiko.manage.task;
 
-import com.seiko.blog.entity.Log;
-import com.seiko.blog.entity.User;
+import com.seiko.manage.entity.Log;
+import com.seiko.manage.entity.User;
 import com.seiko.manage.mapper.LogMapper;
 import com.seiko.manage.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;

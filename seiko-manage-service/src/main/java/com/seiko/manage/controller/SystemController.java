@@ -3,7 +3,7 @@ package com.seiko.manage.controller;
 import com.seiko.common.annotation.OperationLog;
 import com.seiko.common.result.Result;
 import com.seiko.manage.service.SystemService;
-import com.seiko.blog.vo.SystemInfoVO;
+import com.seiko.manage.vo.SystemInfoVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
