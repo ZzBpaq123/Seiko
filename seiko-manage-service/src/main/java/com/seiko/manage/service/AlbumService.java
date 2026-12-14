@@ -1,7 +1,7 @@
 package com.seiko.manage.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seiko.blog.dto.AlbumDTO;
+import com.seiko.manage.dto.AlbumDTO;
 import com.seiko.blog.vo.AlbumVO;
 
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.seiko.manage.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seiko.blog.dto.TagDTO;
+import com.seiko.manage.dto.TagDTO;
 import com.seiko.blog.vo.TagVO;
 
 /**

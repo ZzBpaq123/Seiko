@@ -1,6 +1,6 @@
 package com.seiko.manage.service;
 
-import com.seiko.blog.vo.SystemInfoVO;
+import com.seiko.manage.vo.SystemInfoVO;
 
 public interface SystemService {
 

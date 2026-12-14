@@ -1,12 +1,12 @@
 package com.seiko.manage.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seiko.blog.dto.LoginDTO;
-import com.seiko.blog.dto.RegisterDTO;
-import com.seiko.blog.dto.UserDTO;
-import com.seiko.blog.entity.User;
-import com.seiko.blog.vo.LoginVO;
-import com.seiko.blog.vo.UserVO;
+import com.seiko.manage.dto.LoginDTO;
+import com.seiko.manage.dto.RegisterDTO;
+import com.seiko.manage.dto.UserDTO;
+import com.seiko.manage.entity.User;
+import com.seiko.manage.vo.LoginVO;
+import com.seiko.manage.vo.UserVO;
 
 /**
  * 用户服务接口

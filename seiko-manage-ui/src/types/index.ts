@@ -375,7 +375,42 @@ export interface FootprintCreateDTO {
   lng?: number;
 }
 
+export interface CacheMonitorVO {
+  database: number;
+  keyCount: number;
+  redisVersion: string | null;
+  uptimeSeconds: number | null;
+  connectedClients: number | null;
+  usedMemoryBytes: number | null;
+  maxMemoryBytes: number | null;
+  operationsPerSecond: number | null;
+  keyspaceHits: number | null;
+  keyspaceMisses: number | null;
+  expiredKeys: number | null;
+  evictedKeys: number | null;
+}
+
+export interface CacheKeyName {
+  name: string;
+  base64: boolean;
+}
+
+export interface CacheKeyPage {
+  database: number;
+  nextCursor: string;
+  keys: CacheKeyName[];
+}
+
 // ─── Log ───
+
+export type LogServiceId = "manage" | "blog" | "work";
+
+export interface RuntimeLogVO {
+  fileName: string;
+  available: boolean;
+  truncated: boolean;
+  lines: string[];
+}
 
 /** 日志 VO，对应后端 LogVO */
 export interface LogVO {

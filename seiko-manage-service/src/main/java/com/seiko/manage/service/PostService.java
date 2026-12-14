@@ -1,7 +1,7 @@
 package com.seiko.manage.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seiko.blog.dto.PostDTO;
+import com.seiko.manage.dto.PostDTO;
 import com.seiko.blog.vo.PostVO;
 import com.seiko.blog.vo.TagCountVO;
 import com.seiko.blog.vo.TagVO;

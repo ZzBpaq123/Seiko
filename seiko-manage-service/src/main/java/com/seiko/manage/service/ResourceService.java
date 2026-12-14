@@ -1,7 +1,7 @@
 package com.seiko.manage.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seiko.blog.dto.ResourceDTO;
+import com.seiko.manage.dto.ResourceDTO;
 import com.seiko.blog.vo.ResourceGroupVO;
 import com.seiko.blog.vo.ResourceVO;
 

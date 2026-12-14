@@ -36,6 +36,10 @@ server:
 
 # 日志配置
 logging:
+  file:
+    name: ${MANAGE_LOG_FILE:${seiko.log.dir:logs}/seiko-manage-service.log}
+  charset:
+    file: UTF-8
   level:
     com.seiko.manage: INFO
     org.springframework.web: WARN
@@ -62,7 +66,7 @@ sa-token:
 # MyBatis-Plus 配置
 mybatis-plus:
   mapper-locations: classpath:/mapper/**/*.xml
-  type-aliases-package: com.seiko.blog.entity
+  type-aliases-package: com.seiko.manage.entity
   configuration:
     map-underscore-to-camel-case: true
   global-config:
@@ -82,6 +86,9 @@ springdoc:
     path: /swagger-ui.html
 
 manage:
+  log-monitor:
+    blog-file: ${BLOG_LOG_FILE:${seiko.log.dir:logs}/seiko-blog-service.log}
+    work-file: ${WORK_LOG_FILE:${seiko.log.dir:logs}/seiko-work-service.log}
   cors:
     allowed-origins: ${MANAGE_CORS_ALLOWED_ORIGINS:http://localhost:3003}
   # 登录安全配置

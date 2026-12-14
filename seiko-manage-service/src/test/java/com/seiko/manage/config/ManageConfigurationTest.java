@@ -64,7 +64,7 @@ class ManageConfigurationTest {
     void deploymentCanOverridePortDatabaseUploadAndCors() throws IOException {
         MockEnvironment env = configuration("application-prod.yml");
         env.setProperty("MANAGE_SERVER_PORT", "2003");
-        env.setProperty("BLOG_REDIS_DATABASE", "11");
+        env.setProperty("REDIS_DATABASE", "11");
         env.setProperty("BLOG_MYSQL_DATABASE", "custom_blog");
         env.setProperty("BLOG_UPLOAD_PATH", "D:/blog/uploads");
         env.setProperty("MANAGE_CORS_ALLOWED_ORIGINS", "https://manage.example");

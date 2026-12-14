@@ -1,8 +1,8 @@
 package com.seiko.manage.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.seiko.blog.entity.Album;
-import com.seiko.blog.vo.DateCountVO;
+import com.seiko.manage.entity.Album;
+import com.seiko.manage.vo.DateCountVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;

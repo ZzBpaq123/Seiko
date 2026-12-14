@@ -21,9 +21,9 @@
 
 ## 与博客服务共享的数据
 
-复用已有 seiko_blog 数据库。必须与博客服务使用相同的 BLOG_MYSQL_DATABASE、Redis 地址与 BLOG_REDIS_DATABASE（默认 10），以使内容写入后的缓存失效对公开端生效。工作台使用独立数据库和 Redis 库。
+复用已有 seiko_blog 数据库。管理服务与博客服务共用 BLOG_MYSQL_DATABASE、Redis 地址和 REDIS_DATABASE，使内容写入后公开端的缓存同步失效。工作台使用独立的 MySQL 数据库，三个服务的 Redis 逻辑库默认均为 10。
 
-两个服务的 BLOG_UPLOAD_PATH 应指向同一个绝对目录或共享挂载目录，默认 ./uploads 依赖各自的启动工作目录。管理服务返回当前管理域名下的 /uploads/** 完整上传 URL，并保留该静态资源映射；博客服务也继续提供 /uploads/**，兼容历史文件链接。生产环境使用独立域名时，同步配置博客前台的图片来源。数据库初始化、共享模型与完整环境变量说明见 [博客服务说明](../seiko-blog-service/README.md)。
+两个服务的 BLOG_UPLOAD_PATH 应指向同一个绝对目录或共享挂载目录，默认 ./uploads 依赖各自的启动工作目录。管理服务返回当前管理域名下的 /uploads/** 完整上传 URL，并保留该静态资源映射；博客服务也继续提供 /uploads/**，兼容历史文件链接。生产环境使用独立域名时，同步配置博客前台的图片来源。数据库初始化、模型归属与完整环境变量说明见 [博客服务说明](../seiko-blog-service/README.md)。
 
 ## 管理服务专有配置
 
@@ -37,6 +37,22 @@
 管理前台 seiko-manage-ui 的 NEXT_PUBLIC_API_BASE_URL 默认是 http://localhost:1003/api。已有 .env.local 中的旧 1002 地址需手动同步并重启前台。
 
 鉴权保留原行为：登录、注册、登录检查及找回密码公开；登出、当前用户信息需要登录；其余管理接口需要 admin 角色。登录限流、验证码和异步操作日志均保留。管理服务不加载 /api/blog/** 控制器或阅读量回写任务。
+
+## 三个服务的运行日志
+
+管理员打开「系统管理 → 日志监控」即可切换管理、博客和工作台服务。页面每 5 秒刷新，也可暂停或手动刷新。每次最多读取当前日志文件末尾 64 KiB，按写入顺序展示最近 200 行以内的内容。
+
+三个服务分别写入 `seiko-manage-service.log`、`seiko-blog-service.log` 和 `seiko-work-service.log`。开发环境默认使用当前用户目录下的 `.seiko/logs`，生产环境默认使用启动目录下的 `logs`。若服务使用不同的账号、启动目录或容器，可给三个服务设置 `SEIKO_LOG_DIR`，指向同一个共享日志目录。各服务需要能写入自己的日志，管理服务需要能读取三份日志。
+
+已有独立日志路径的部署可以分别设置 `MANAGE_LOG_FILE`、`BLOG_LOG_FILE` 和 `WORK_LOG_FILE`。将对应的绝对路径提供给写入服务和管理服务即可。
+
+## 缓存监控
+
+管理员可在「系统管理 → 缓存监控」查看 Redis 指标，支持手动刷新和每 5 秒自动刷新。管理接口为 `GET /api/manage/cache/monitor`。
+
+管理服务使用 `DBSIZE` 读取当前逻辑库的键数，使用 `INFO` 读取整个 Redis 实例的内存、命中、吞吐量及连接统计。Redis 账号需要这两个命令的执行权限。
+
+页面中的「缓存键」通过 `GET /api/manage/cache/keys` 分批扫描当前逻辑库，支持按键名片段搜索。点击「加载更多」可继续浏览。管理员可从列表选择键，也可输入完整键名，确认后通过 `DELETE /api/manage/cache/key` 删除单个键。Redis 账号需要 `SCAN` 和 `UNLINK` 权限。
 
 ## 测试
 

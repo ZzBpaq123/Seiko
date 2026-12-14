@@ -17,7 +17,7 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
-      database: ${BLOG_REDIS_DATABASE:10}
+      database: ${REDIS_DATABASE:10}
       password: ${REDIS_PASSWORD:}
       timeout: 3000ms
 
@@ -25,5 +25,3 @@ logging:
   level:
     com.seiko.manage: WARN
     root: WARN
-  file:
-    name: logs/seiko-manage-service.log

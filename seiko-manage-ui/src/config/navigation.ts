@@ -11,6 +11,8 @@ import {
   Users,
   Link2,
   ScrollText,
+  Terminal,
+  Database,
   BookMarked,
   Settings,
   type LucideIcon,
@@ -47,6 +49,8 @@ export const navItems: NavItem[] = [
     children: [
       { label: "用户管理", href: "/users", icon: Users },
       { label: "日志管理", href: "/logs", icon: ScrollText },
+      { label: "日志监控", href: "/log-monitor", icon: Terminal },
+      { label: "缓存监控", href: "/cache-monitor", icon: Database },
       { label: "字典管理", href: "/dicts", icon: BookMarked },
     ],
   },

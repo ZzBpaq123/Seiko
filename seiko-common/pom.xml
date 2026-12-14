@@ -39,7 +39,7 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- Validation annotations on the shared blog request models -->
+        <!-- Constraint violations handled by BodyErrorHandler -->
         <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>

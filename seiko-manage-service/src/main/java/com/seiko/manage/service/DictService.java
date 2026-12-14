@@ -1,10 +1,10 @@
 package com.seiko.manage.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seiko.blog.dto.DictItemDTO;
-import com.seiko.blog.dto.DictTypeDTO;
-import com.seiko.blog.vo.DictItemVO;
-import com.seiko.blog.vo.DictTypeVO;
+import com.seiko.manage.dto.DictItemDTO;
+import com.seiko.manage.dto.DictTypeDTO;
+import com.seiko.manage.vo.DictItemVO;
+import com.seiko.manage.vo.DictTypeVO;
 
 import java.util.List;
 

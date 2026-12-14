@@ -3,7 +3,7 @@ package com.seiko.manage.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seiko.common.annotation.OperationLog;
 import com.seiko.common.result.Result;
-import com.seiko.blog.dto.PostDTO;
+import com.seiko.manage.dto.PostDTO;
 import com.seiko.manage.service.PostService;
 import com.seiko.blog.vo.PostVO;
 import com.seiko.blog.vo.TagVO;
