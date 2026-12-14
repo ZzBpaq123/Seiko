@@ -17,7 +17,7 @@
     <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>seiko</name>
-    <description>Seiko Workstation and Blog</description>
+    <description>Seiko</description>
 
     <modules>
         <module>seiko-common</module>

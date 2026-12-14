@@ -30,7 +30,7 @@ class WorkConfigurationTest {
             assertThat(database.getJdbcUrl()).startsWith("jdbc:mysql://localhost:3306/seiko_work?");
             assertThat(database.getUsername()).isEqualTo("root");
             assertThat(database.getPassword()).isEqualTo("test-password");
-            assertThat(environment.getProperty("spring.data.redis.database", Integer.class)).isEqualTo(2);
+            assertThat(environment.getProperty("spring.data.redis.database", Integer.class)).isEqualTo(10);
             assertThat(environment.getProperty("spring.data.redis.password")).isEmpty();
             assertThat(environment.getProperty("server.port", Integer.class)).isEqualTo(1001);
         });
@@ -40,7 +40,7 @@ class WorkConfigurationTest {
     void overridesDatabaseRedisAndServerSettings() {
         runner.withPropertyValues("MYSQL_HOST=db.example.test", "MYSQL_PORT=3307",
                 "WORK_MYSQL_DATABASE=work_test", "MYSQL_USERNAME=work_user", "MYSQL_PASSWORD=test-password",
-                "REDIS_HOST=redis.example.test", "REDIS_PORT=6380", "WORK_REDIS_DATABASE=3",
+                "REDIS_HOST=redis.example.test", "REDIS_PORT=6380", "REDIS_DATABASE=3",
                 "REDIS_PASSWORD=test-redis-password", "WORK_SERVER_PORT=2001").run(context -> {
             var database = context.getBean(HikariDataSource.class);
             var environment = context.getEnvironment();
