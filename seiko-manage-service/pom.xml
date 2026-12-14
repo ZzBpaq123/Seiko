@@ -18,10 +18,14 @@
     <description>Seiko Blog Management Service</description>
 
     <dependencies>
-        <!-- Common -->
+        <!-- Internal modules -->
         <dependency>
             <groupId>com.seiko</groupId>
             <artifactId>seiko-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.seiko</groupId>
+            <artifactId>seiko-blog-model</artifactId>
         </dependency>
 
         <!-- Spring Boot Starters -->

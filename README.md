@@ -17,6 +17,7 @@
 ```
 pom.xml              # Maven 聚合入口
 seiko-common/        # 后端通用基础组件
+seiko-blog-model/    # 博客与管理服务共用的缓存 VO
 seiko-blog-service/   # 博客公开后端（Maven，端口 1002）
 seiko-manage-service/ # 博客管理后端（Maven，端口 1003）
 seiko-work-service/   # 工作台后端（Maven，端口 1001）
@@ -119,7 +120,7 @@ npm run dev
 
 ### 7. 启动博客与管理后端（可选）
 
-原 seiko-blog 已拆分为 seiko-blog-service（公开 API，端口 1002）和 seiko-manage-service（管理 API，端口 1003）。两个服务分别维护自己的业务模型，通过 seiko-common 复用基础组件。工作台仍使用端口 1001。
+原 seiko-blog 已拆分为 seiko-blog-service（公开 API，端口 1002）和 seiko-manage-service（管理 API，端口 1003）。两个服务通过 seiko-blog-model 共享缓存 VO，通过 seiko-common 复用基础组件，其余业务模型由各服务独立维护。工作台仍使用端口 1001。
 
 两个博客相关服务共用 seiko_blog 数据库和 Redis 库 10，使后台内容修改能失效公开端缓存；工作台使用独立数据库和 Redis 库。已有博客数据库可以直接复用，初始化及共享上传目录说明见 [博客服务说明](seiko-blog-service/README.md)。sql/seiko_blog.sql 含数据和删表语句，不要对已有数据库直接导入。
 
