@@ -19,7 +19,7 @@ Seiko/
 ├── backend/
 │   ├── pom.xml                # Maven 父 POM 和聚合入口
 │   ├── seiko-common/          # 通用基础组件
-│   ├── seiko-model/           # 博客、管理和工作台的 DTO、实体、VO 和业务枚举
+│   ├── seiko-model/           # DTO、实体、VO、业务枚举和工作台常量
 │   ├── seiko-blog-service/    # 博客公开 API，端口 1002
 │   ├── seiko-manage-service/  # 博客管理 API，端口 1003
 │   └── seiko-work-service/    # 工作台 API，端口 1001
@@ -34,6 +34,8 @@ Seiko/
 三个服务都依赖 `seiko-model` 和 `seiko-common`。`seiko-model` 唯一的内部依赖是 `seiko-common`。
 
 三个服务的业务枚举统一在 `seiko-model` 中维护，按 [博客](backend/seiko-model/src/main/java/com/seiko/blog/enums)、[管理端](backend/seiko-model/src/main/java/com/seiko/manage/enums) 和 [工作台](backend/seiko-model/src/main/java/com/seiko/work/enums) 分包。共用的 [BaseEnum 接口](backend/seiko-model/src/main/java/com/seiko/common/enums/BaseEnum.java) 也在该模块中。公共响应和异常处理使用的 `ResultCode` 保留在 `seiko-common` 的 `result` 包。
+
+工作台的验证码、密码和 IP 工具在 [seiko-common 的 util 包](backend/seiko-common/src/main/java/com/seiko/common/util) 中维护。工作台通过 `IpUtils.getClientIp(request, trustedProxies)` 指定可信代理，管理端日志沿用单参数方法。工作台 Redis 键模板在 [seiko-model 的 RedisKey](backend/seiko-model/src/main/java/com/seiko/work/constant/RedisKey.java) 中维护。
 
 邮箱授权码的 MyBatis 类型处理器和加解密工具在 `seiko-common` 中。工作台的 `CryptoConfig` 负责初始化密钥和关联数据，博客和管理服务无需配置工作台密钥。
 

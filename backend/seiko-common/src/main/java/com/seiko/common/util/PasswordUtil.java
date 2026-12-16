@@ -1,4 +1,4 @@
-package com.seiko.work.util;
+package com.seiko.common.util;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 

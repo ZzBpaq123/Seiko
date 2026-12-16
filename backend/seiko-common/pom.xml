@@ -18,6 +18,12 @@
     <description>Seiko Common Shared Components</description>
 
     <dependencies>
+        <!-- PasswordUtil is used only by services that opt into Spring Security Crypto. -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+            <optional>true</optional>
+        </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-jsqlparser</artifactId>
