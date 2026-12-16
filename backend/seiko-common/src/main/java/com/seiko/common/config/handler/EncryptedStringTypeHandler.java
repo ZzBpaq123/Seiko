@@ -1,6 +1,6 @@
-package com.seiko.work.config.handler;
+package com.seiko.common.config.handler;
 
-import com.seiko.work.util.CryptoUtil;
+import com.seiko.common.util.CryptoUtil;
 import org.apache.ibatis.type.BaseTypeHandler;
 import org.apache.ibatis.type.JdbcType;
 

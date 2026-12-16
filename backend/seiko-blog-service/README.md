@@ -11,7 +11,7 @@
 | MySQL 数据库 | seiko_blog | seiko_blog | seiko_work |
 | Redis 库 | 10 | 10 | 2（开发环境） |
 
-博客与管理服务共用的缓存 VO 统一在 [seiko-blog-model](../seiko-blog-model/src/main/java/com/seiko/blog/vo) 中维护。Redis 缓存值的 `@class` 字段包含完整 Java 类名，因此共享 VO 保留 `com.seiko.blog.vo` 包名。两个服务各自维护实体、DTO、枚举和专用 VO，通过 seiko-common 复用基础组件。
+三个服务的 DTO、实体和 VO 统一在 [seiko-model](../seiko-model/src/main/java/com/seiko) 中维护，沿用 `com.seiko.blog`、`com.seiko.manage` 和 `com.seiko.work` 下的 `dto`、`entity` 和 `vo` 包。各服务的 MyBatis 扫描范围保持不变。博客与管理服务共用的缓存 VO 保留 `com.seiko.blog.vo` 包名，以兼容 Redis 缓存值中 `@class` 记录的完整类名。
 
 两个服务必须连接同一博客数据库和 Redis 实例/库，使管理端修改内容后可以失效公开端缓存；通过 BLOG_MYSQL_DATABASE、BLOG_REDIS_DATABASE 统一配置。工作台继续使用独立的数据源和 Redis 库。博客服务不加载管理控制器、登录鉴权或管理日志任务。
 
@@ -36,7 +36,7 @@
     mvn -f backend/pom.xml -pl seiko-blog-service spring-boot:run "-Dspring-boot.run.profiles=dev"
     mvn -f backend/pom.xml -pl seiko-manage-service spring-boot:run "-Dspring-boot.run.profiles=dev"
 
-install 将父 POM、seiko-common 和 seiko-blog-model 安装到本地 Maven 仓库，供后续单独启动使用。博客 Swagger UI：http://localhost:1002/swagger-ui.html；管理 Swagger UI：http://localhost:1003/swagger-ui.html。默认不激活 dev，非开发环境关闭 API 文档。
+install 将父 POM、seiko-common 和 seiko-model 安装到本地 Maven 仓库，供后续单独启动使用。博客 Swagger UI：http://localhost:1002/swagger-ui.html；管理 Swagger UI：http://localhost:1003/swagger-ui.html。默认不激活 dev，非开发环境关闭 API 文档。
 
 仅测试、打包而不安装：
 

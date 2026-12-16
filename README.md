@@ -19,7 +19,7 @@ Seiko/
 ├── backend/
 │   ├── pom.xml                # Maven 父 POM 和聚合入口
 │   ├── seiko-common/          # 通用基础组件
-│   ├── seiko-blog-model/      # 博客与管理服务共用的缓存 VO
+│   ├── seiko-model/           # 博客、管理和工作台的 DTO、实体、VO 和业务枚举
 │   ├── seiko-blog-service/    # 博客公开 API，端口 1002
 │   ├── seiko-manage-service/  # 博客管理 API，端口 1003
 │   └── seiko-work-service/    # 工作台 API，端口 1001
@@ -30,6 +30,12 @@ Seiko/
 ├── doc/                       # 项目文档
 └── sql/                       # 数据库导出文件
 ```
+
+三个服务都依赖 `seiko-model` 和 `seiko-common`。`seiko-model` 唯一的内部依赖是 `seiko-common`。
+
+三个服务的业务枚举统一在 `seiko-model` 中维护，按 [博客](backend/seiko-model/src/main/java/com/seiko/blog/enums)、[管理端](backend/seiko-model/src/main/java/com/seiko/manage/enums) 和 [工作台](backend/seiko-model/src/main/java/com/seiko/work/enums) 分包。共用的 [BaseEnum 接口](backend/seiko-model/src/main/java/com/seiko/common/enums/BaseEnum.java) 也在该模块中。公共响应和异常处理使用的 `ResultCode` 保留在 `seiko-common` 的 `result` 包。
+
+邮箱授权码的 MyBatis 类型处理器和加解密工具在 `seiko-common` 中。工作台的 `CryptoConfig` 负责初始化密钥和关联数据，博客和管理服务无需配置工作台密钥。
 
 ## 快速开始
 
@@ -67,7 +73,7 @@ mysql -u root -p < backend/seiko-work-service/src/main/resources/db/schema.sql
 在仓库根目录运行以下命令，Maven 通过 `-f backend/pom.xml` 读取后端项目配置。如果已进入 `backend/`，可以省略 `-f backend/pom.xml`。
 
 ```bash
-mvn -f backend/pom.xml -pl seiko-common -am install
+mvn -f backend/pom.xml -pl seiko-model -am install
 mvn -f backend/pom.xml -pl seiko-work-service spring-boot:run
 ```
 
@@ -125,7 +131,7 @@ npm run dev
 
 ### 7. 启动博客与管理后端（可选）
 
-原 seiko-blog 已拆分为 seiko-blog-service（公开 API，端口 1002）和 seiko-manage-service（管理 API，端口 1003）。两个服务通过 seiko-blog-model 共享缓存 VO，通过 seiko-common 复用基础组件，其余业务模型由各服务独立维护。工作台仍使用端口 1001。
+原 seiko-blog 已拆分为 seiko-blog-service（公开 API，端口 1002）和 seiko-manage-service（管理 API，端口 1003）。工作台仍使用端口 1001。三个服务通过 `seiko-common` 复用基础组件，在 [seiko-model](backend/seiko-model/src/main/java/com/seiko) 中按 `blog`、`manage`、`work` 包分别维护 DTO、实体和 VO。
 
 博客与管理服务共用 `seiko_blog` 数据库和 Redis 库 10，管理端修改内容后会清除相应的公开端缓存。已有博客数据库可以直接复用，初始化及共享上传目录说明见 [博客服务说明](backend/seiko-blog-service/README.md)。sql/seiko_blog.sql 含数据和删表语句，不要对已有数据库直接导入。
 
@@ -256,12 +262,14 @@ java tools/RotateMailKey.java --self-test
 ### 相关文件
 
 ```
-后端
+后端模型（backend/seiko-model/src/main/java/com/seiko/work/）
   entity/Bill.java  SavingsGoal.java
   dto/BillDTO.java  SavingsGoalDTO.java  SavingsBucketDTO.java
   vo/BillVO.java  BillSummaryVO.java  BillOverviewVO.java  BillTrendVO.java  BillCategoryStatVO.java
   vo/SavingsGoalVO.java  SavingsBucketVO.java
   enums/BillTypeEnum.java  PaymentMethodEnum.java  BillStatPeriodEnum.java
+
+后端服务（backend/seiko-work-service/src/main/java/com/seiko/work/）
   mapper/BillMapper.java  SavingsGoalMapper.java
   service/BillService.java + service/impl/BillServiceImpl.java
   service/SavingsGoalService.java + service/impl/SavingsGoalServiceImpl.java

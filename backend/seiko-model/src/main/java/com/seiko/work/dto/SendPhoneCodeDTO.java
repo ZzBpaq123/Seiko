@@ -1,11 +1,11 @@
 package com.seiko.work.dto;
 
+import com.seiko.work.enums.VerificationPurpose;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
-import com.seiko.work.enums.VerificationPurpose;
-import jakarta.validation.constraints.NotNull;
 
 import java.io.Serial;
 import java.io.Serializable;

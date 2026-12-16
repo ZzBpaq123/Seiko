@@ -12,12 +12,24 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>seiko-blog-model</artifactId>
+    <artifactId>seiko-model</artifactId>
     <packaging>jar</packaging>
-    <name>seiko-blog-model</name>
-    <description>Shared cache models for the blog and management services</description>
+    <name>seiko-model</name>
+    <description>DTOs, entities, VOs and business enums for the blog, management and work services</description>
 
     <dependencies>
+        <dependency>
+            <groupId>com.seiko</groupId>
+            <artifactId>seiko-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-beans</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>

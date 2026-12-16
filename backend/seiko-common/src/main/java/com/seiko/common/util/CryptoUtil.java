@@ -1,4 +1,4 @@
-package com.seiko.work.util;
+package com.seiko.common.util;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
@@ -12,34 +12,39 @@ import java.util.Base64;
 /**
  * 敏感字段加解密工具（AES-256-GCM）
  *
- * <p>密钥在应用启动时通过 {@link #init(String)} 注入（通常来自环境变量），
- * 不落盘、不入库；同一明文每次加密产生不同随机 nonce，密文不可重放比对。</p>
+ * <p>应用启动时通过 {@link #init(String, String)} 注入密钥和关联数据。
+ * 同一明文每次加密使用不同的随机 nonce。</p>
  */
 public final class CryptoUtil {
 
     private static final String ALGORITHM = "AES/GCM/NoPadding";
     private static final int GCM_TAG_BITS = 128;
     private static final int NONCE_BYTES = 12;
-    private static final byte[] AAD = "seiko:work_mail:auth_code".getBytes(StandardCharsets.UTF_8);
-
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-    private static volatile SecretKeySpec key;
+    private static volatile KeyMaterial keyMaterial;
+
+    private record KeyMaterial(SecretKeySpec key, byte[] associatedData) {
+    }
 
     private CryptoUtil() {
     }
 
     /**
-     * 初始化密钥：任意长度口令经 SHA-256 派生为 32 字节 AES-256 密钥
+     * 将口令经 SHA-256 派生为 32 字节 AES-256 密钥。
      *
      * @param passphrase 加密口令
+     * @param associatedData 应用指定的 GCM 关联数据，读取历史密文时必须保持一致
      */
-    public static synchronized void init(String passphrase) {
+    public static synchronized void init(String passphrase, String associatedData) {
         if (passphrase == null || passphrase.isBlank()) {
             throw new IllegalStateException(
                     "敏感字段加密密钥未配置：请设置环境变量 CRYPTO_KEY（或配置项 seiko.security.crypto-key）");
         }
-        if (passphrase.trim().length() < 32 || "seikowork".equals(passphrase.trim())) {
+        if (passphrase.trim().length() < 32) {
             throw new IllegalStateException("CRYPTO_KEY 必须至少为 32 个字符，请使用随机生成的密钥");
+        }
+        if (associatedData == null || associatedData.isBlank()) {
+            throw new IllegalArgumentException("敏感字段加密关联数据不能为空");
         }
         byte[] digest;
         try {
@@ -47,7 +52,7 @@ public final class CryptoUtil {
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("SHA-256 算法不可用", e);
         }
-        key = new SecretKeySpec(digest, "AES");
+        keyMaterial = new KeyMaterial(new SecretKeySpec(digest, "AES"), associatedData.getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -98,17 +103,13 @@ public final class CryptoUtil {
     }
 
     private static Cipher newCipher(int mode, byte[] noncePrefix) throws GeneralSecurityException {
-        Cipher cipher = Cipher.getInstance(ALGORITHM);
-        cipher.init(mode, requireKey(), new GCMParameterSpec(GCM_TAG_BITS, noncePrefix, 0, NONCE_BYTES));
-        cipher.updateAAD(AAD);
-        return cipher;
-    }
-
-    private static SecretKeySpec requireKey() {
-        SecretKeySpec current = key;
+        KeyMaterial current = keyMaterial;
         if (current == null) {
             throw new IllegalStateException("敏感字段加密密钥未初始化");
         }
-        return current;
+        Cipher cipher = Cipher.getInstance(ALGORITHM);
+        cipher.init(mode, current.key(), new GCMParameterSpec(GCM_TAG_BITS, noncePrefix, 0, NONCE_BYTES));
+        cipher.updateAAD(current.associatedData());
+        return cipher;
     }
 }

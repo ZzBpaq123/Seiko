@@ -10,7 +10,7 @@ import java.io.Serializable;
  * 账单概览 VO
  * <p>
  * 一次性返回今日 / 本周 / 本月 / 本年四个周期的汇总，前端首页一个请求即可渲染。
- * 周口径为 ISO 周（周一 ~ 周日），与 {@link com.seiko.work.enums.BillStatPeriodEnum#WEEK} 保持一致。
+ * 周口径为 ISO 周（周一至周日）。
  */
 @Data
 @Schema(description = "账单概览：今日/本周/本月/本年")

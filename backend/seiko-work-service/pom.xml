@@ -20,6 +20,10 @@
             <groupId>com.seiko</groupId>
             <artifactId>seiko-common</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.seiko</groupId>
+            <artifactId>seiko-model</artifactId>
+        </dependency>
 
         <!-- ========== Spring Boot Starters ========== -->
         <dependency>
