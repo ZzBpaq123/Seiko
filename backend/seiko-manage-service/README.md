@@ -6,18 +6,18 @@
 
 需要 JDK 21+、Maven 3.9+、MySQL 8 和 Redis 7。从仓库根目录执行：
 
-    mvn -pl seiko-manage-service -am clean install
-    mvn -pl seiko-manage-service spring-boot:run "-Dspring-boot.run.profiles=dev"
+    mvn -f backend/pom.xml -pl seiko-manage-service -am clean install
+    mvn -f backend/pom.xml -pl seiko-manage-service spring-boot:run "-Dspring-boot.run.profiles=dev"
 
 运行前配置 MYSQL_PASSWORD；Redis 开启认证时配置 REDIS_PASSWORD，邮件验证码需要 MAIL_USERNAME 和 MAIL_PASSWORD。Swagger UI：http://localhost:1003/swagger-ui.html，默认仅 dev 环境开启。
 
 仅测试和打包：
 
-    mvn -pl seiko-manage-service -am clean package
+    mvn -f backend/pom.xml -pl seiko-manage-service -am clean package
 
 生产启动：
 
-    java -jar seiko-manage-service/target/seiko-manage-service-1.0.0.jar --spring.profiles.active=prod
+    java -jar backend/seiko-manage-service/target/seiko-manage-service-1.0.0.jar --spring.profiles.active=prod
 
 ## 与博客服务共享的数据
 
@@ -56,8 +56,8 @@
 
 ## 测试
 
-    mvn -pl seiko-manage-service -am test
+    mvn -f backend/pom.xml -pl seiko-manage-service -am test
 
 默认测试不连接 MySQL 或 Redis。专用环境中的应用上下文测试需显式开启：
 
-    mvn -pl seiko-manage-service -am test "-Dmanage.integration.tests=true" "-Dspring.profiles.active=dev"
+    mvn -f backend/pom.xml -pl seiko-manage-service -am test "-Dmanage.integration.tests=true" "-Dspring.profiles.active=dev"

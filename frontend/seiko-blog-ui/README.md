@@ -132,10 +132,11 @@ seiko-blog-ui/
 
 本模块已迁入 Seiko 仓库，与 `seiko-work-ui` 独立运行。需要 Node.js 20.9+；`npm run dev` 和 `npm start` 均固定使用端口 3001，与工作台 3002、管理前台 3003 分开，可同时运行。原 `.env.local` 未迁入，请按下文从示例创建配置。
 
-动态数据由本仓库的 `seiko-blog-service` 提供，默认端口为 1002，API 地址为 `http://localhost:1002/api/blog`。启动和数据库配置见 [博客后端说明](../seiko-blog-service/README.md)。自定义前台域名时，通过后端 `BLOG_CORS_ALLOWED_ORIGINS` 配置允许的来源。
+动态数据由本仓库的 `seiko-blog-service` 提供，默认端口为 1002，API 地址为 `http://localhost:1002/api/blog`。启动和数据库配置见 [博客后端说明](../../backend/seiko-blog-service/README.md)。自定义前台域名时，通过后端 `BLOG_CORS_ALLOWED_ORIGINS` 配置允许的来源。
 
 ```bash
-# 安装依赖
+# 从仓库根目录进入应用并安装依赖
+cd frontend/seiko-blog-ui
 npm ci
 
 # 启动开发服务器（端口 3001）

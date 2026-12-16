@@ -2,19 +2,19 @@
 
 ## Project Structure & Module Organization
 
-- `seiko-work-service/`: Java 21, Spring Boot 3.4, and MyBatis-Plus backend. Sources live under `src/main/java/com/seiko/work/`, organized into controllers, services, mappers, entities, DTOs, and VOs. Configuration and database schema live in `src/main/resources/`; tests mirror packages under `src/test/java/`.
-- `seiko-work-ui/`: Next.js 15, React 19, TypeScript, and Tailwind CSS 4 frontend. `app/` contains the application shell and global styles; `components/` contains panels; `hooks/` contains shared hooks; `lib/` contains API clients, types, and utilities.
+- `backend/seiko-work-service/`: Java 21, Spring Boot 3.4, and MyBatis-Plus backend. Sources live under `src/main/java/com/seiko/work/`, organized into controllers, services, mappers, entities, DTOs, and VOs. Configuration and database schema live in `src/main/resources/`; tests mirror packages under `src/test/java/`.
+- `frontend/seiko-work-ui/`: Next.js 15, React 19, TypeScript, and Tailwind CSS 4 frontend. `app/` contains the application shell and global styles; `components/` contains panels; `hooks/` contains shared hooks; `lib/` contains API clients, types, and utilities.
 - Navigation uses hash routes such as `#mail` and `#bill`. Add panels through `app/page.tsx` and `components/SideNav.tsx`.
 
 ## Build, Test, and Development Commands
 
-Run commands from the relevant module directory.
+Run the following commands from the relevant module directory. Build all backend modules with `mvn clean package` from `backend/` or `mvn -f backend/pom.xml clean package` from the repository root. From `backend/`, run `mvn -pl seiko-work-service -am test` to test the work service and its dependencies.
 
 - Backend prerequisites: JDK 21+, Maven 3.9+, MySQL 8, and Redis 7. Initialize MySQL using `src/main/resources/db/schema.sql`.
 - Set `CRYPTO_KEY`, then `mvn spring-boot:run "-Dspring-boot.run.profiles=dev"`: start the API on port 1001; Swagger is at `/swagger-ui.html`.
 - `mvn test`: run backend tests; `mvn test -Dtest=CryptoUtilTest` selects one class.
 - `mvn clean package`: test and build `target/seiko-work-service.jar`.
-- Frontend: `npm install`, then `npm run dev` to serve port 3000.
+- Frontend: `npm install`, then `npm run dev` to serve the work UI on port 3002.
 - `npm run build` / `npm start`: build and serve the production frontend.
 - `npx tsc --noEmit`: check TypeScript. `npm run lint` declares `next lint`, but no ESLint configuration is checked in; verify lint setup before relying on it.
 

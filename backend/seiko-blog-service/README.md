@@ -29,22 +29,22 @@
 
 在终端中设置 MYSQL_PASSWORD；Redis 有密码时设置 REDIS_PASSWORD。邮箱验证码还需要 MAIL_USERNAME 和 MAIL_PASSWORD（SMTP 授权码）。Maven 不会自动加载 .env 文件。从仓库根目录执行：
 
-    mvn -pl seiko-blog-service,seiko-manage-service -am clean install
+    mvn -f backend/pom.xml -pl seiko-blog-service,seiko-manage-service -am clean install
 
 分别在两个终端启动（每个终端均需配置上述环境变量和相同的 BLOG_UPLOAD_PATH）：
 
-    mvn -pl seiko-blog-service spring-boot:run "-Dspring-boot.run.profiles=dev"
-    mvn -pl seiko-manage-service spring-boot:run "-Dspring-boot.run.profiles=dev"
+    mvn -f backend/pom.xml -pl seiko-blog-service spring-boot:run "-Dspring-boot.run.profiles=dev"
+    mvn -f backend/pom.xml -pl seiko-manage-service spring-boot:run "-Dspring-boot.run.profiles=dev"
 
 install 将父 POM、seiko-common 和 seiko-blog-model 安装到本地 Maven 仓库，供后续单独启动使用。博客 Swagger UI：http://localhost:1002/swagger-ui.html；管理 Swagger UI：http://localhost:1003/swagger-ui.html。默认不激活 dev，非开发环境关闭 API 文档。
 
 仅测试、打包而不安装：
 
-    mvn -pl seiko-blog-service,seiko-manage-service -am clean package
+    mvn -f backend/pom.xml -pl seiko-blog-service,seiko-manage-service -am clean package
 
 生产启动：
 
-    java -jar seiko-blog-service/target/seiko-blog-service-1.0.0.jar --spring.profiles.active=prod
+    java -jar backend/seiko-blog-service/target/seiko-blog-service-1.0.0.jar --spring.profiles.active=prod
 
 ## 环境变量
 
@@ -70,10 +70,10 @@ install 将父 POM、seiko-common 和 seiko-blog-model 安装到本地 Maven 仓
 
 默认测试不需要 MySQL 或 Redis：
 
-    mvn -pl seiko-blog-service,seiko-manage-service -am test
+    mvn -f backend/pom.xml -pl seiko-blog-service,seiko-manage-service -am test
 
 应用上下文集成测试仅在显式开启后运行，需要专用测试数据源：
 
-    mvn -pl seiko-blog-service -am test "-Dblog.integration.tests=true" "-Dspring.profiles.active=dev"
+    mvn -f backend/pom.xml -pl seiko-blog-service -am test "-Dblog.integration.tests=true" "-Dspring.profiles.active=dev"
 
 管理服务的集成测试使用 -Dmanage.integration.tests=true。不要连接生产数据库；博客服务包含定时阅读量回写任务。

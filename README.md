@@ -15,17 +15,20 @@
 ## 项目结构
 
 ```
-pom.xml              # Maven 聚合入口
-seiko-common/        # 后端通用基础组件
-seiko-blog-model/    # 博客与管理服务共用的缓存 VO
-seiko-blog-service/   # 博客公开后端（Maven，端口 1002）
-seiko-manage-service/ # 博客管理后端（Maven，端口 1003）
-seiko-work-service/   # 工作台后端（Maven，端口 1001）
-seiko-work-ui/        # 前端（Next.js，默认端口 3002）
-seiko-blog-ui/        # 博客公开前台（Next.js 16，默认端口 3001）
-seiko-manage-ui/      # 博客管理前台（Next.js 16，默认端口 3003）
-sql/                  # 数据库导出文件
-doc/                  # 项目文档
+Seiko/
+├── backend/
+│   ├── pom.xml                # Maven 父 POM 和聚合入口
+│   ├── seiko-common/          # 通用基础组件
+│   ├── seiko-blog-model/      # 博客与管理服务共用的缓存 VO
+│   ├── seiko-blog-service/    # 博客公开 API，端口 1002
+│   ├── seiko-manage-service/  # 博客管理 API，端口 1003
+│   └── seiko-work-service/    # 工作台 API，端口 1001
+├── frontend/
+│   ├── seiko-blog-ui/         # 博客前台，端口 3001
+│   ├── seiko-manage-ui/       # 管理前台，端口 3003
+│   └── seiko-work-ui/         # 工作台，端口 3002
+├── doc/                       # 项目文档
+└── sql/                       # 数据库导出文件
 ```
 
 ## 快速开始
@@ -37,7 +40,7 @@ doc/                  # 项目文档
 ### 1. 初始化数据库
 
 ```bash
-mysql -u root -p < seiko-work-service/src/main/resources/db/schema.sql
+mysql -u root -p < backend/seiko-work-service/src/main/resources/db/schema.sql
 ```
 
 创建 6 张表：`work_user`（用户）、`work_mail`（邮箱授权配置）、`work_task`（工作事项）、`work_event`（日程事件）、`work_bill`（账单明细）、`work_savings_goal`（攒钱目标）。
@@ -61,21 +64,23 @@ mysql -u root -p < seiko-work-service/src/main/resources/db/schema.sql
 
 ### 3. 启动后端
 
-在仓库根目录执行以下命令：
+在仓库根目录运行以下命令，Maven 通过 `-f backend/pom.xml` 读取后端项目配置。如果已进入 `backend/`，可以省略 `-f backend/pom.xml`。
 
 ```bash
-mvn -pl seiko-common -am install
-mvn -pl seiko-work-service spring-boot:run
+mvn -f backend/pom.xml -pl seiko-common -am install
+mvn -f backend/pom.xml -pl seiko-work-service spring-boot:run
 ```
 
 默认启用 `dev`，IDEA 中也可以直接运行 `SeikoWorkApplication`。开发环境接口文档位于 http://localhost:1001/swagger-ui.html。
 
 生产部署时显式设置 `SPRING_PROFILES_ACTIVE=prod`，并通过部署配置提供 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME`、`SPRING_DATASOURCE_PASSWORD` 和 `SPRING_DATA_REDIS_*`。API 文档在非开发环境关闭。
 
-### 4. 启动前端
+### 4. 启动工作台前端
+
+以下各前端的启动命令均从仓库根目录开始执行。
 
 ```bash
-cd seiko-work-ui
+cd frontend/seiko-work-ui
 npm install
 npm run dev
 ```
@@ -84,10 +89,10 @@ npm run dev
 
 ### 5. 启动博客前台（可选）
 
-`seiko-blog-ui` 从 `D:\Project\seiko-web\seiko-blog-ui` 迁入，作为独立应用保留原有页面、静态资源和依赖锁文件。它使用 Next.js 16.1.6 + React 19.2.3，需要 Node.js 20.9+，不与工作台共享依赖。
+`frontend/seiko-blog-ui` 使用 Next.js 16.1.6 和 React 19.2.3，需要 Node.js 20.9+。三个前端应用各自维护依赖和锁文件。
 
 ```powershell
-cd seiko-blog-ui
+cd frontend/seiko-blog-ui
 npm ci
 Copy-Item .env.example .env.local
 # 按实际博客后端地址修改 .env.local
@@ -98,14 +103,14 @@ npm run dev
 
 博客前台的 `NEXT_PUBLIC_API_BASE_URL` 必须包含 `/api/blog`，默认是 `http://localhost:1002/api/blog`，连接本仓库的 `seiko-blog-service`。未启动博客后端时，部分页面降级显示空数据。地图功能需配置 `NEXT_PUBLIC_AMAP_KEY`。
 
-版本管理中不包含原 `.env.local`、依赖目录和构建缓存。更多页面与配置说明见 [博客前台 README](seiko-blog-ui/README.md)。
+版本管理中不包含原 `.env.local`、依赖目录和构建缓存。更多页面与配置说明见 [博客前台 README](frontend/seiko-blog-ui/README.md)。
 
 ### 6. 启动博客管理前台（可选）
 
-`seiko-manage-ui` 从 `D:\Project\seiko-web\seiko-manage` 迁入并更名，使用 Next.js 16.1.6 + React 19.2.3，需要 Node.js 20.9+。
+`frontend/seiko-manage-ui` 使用 Next.js 16.1.6 和 React 19.2.3，需要 Node.js 20.9+。
 
 ```powershell
-cd seiko-manage-ui
+cd frontend/seiko-manage-ui
 npm ci
 Copy-Item .env.example .env.local
 # 按实际博客后端地址修改 .env.local
@@ -116,36 +121,41 @@ npm run dev
 
 管理前台的 `NEXT_PUBLIC_API_BASE_URL` 默认是 `http://localhost:1003/api`，请求路径会追加 `/manage/**`，连接本仓库的 `seiko-manage-service`。已有 `.env.local` 中的旧地址需同步修改并重启前台。足迹地图选点需配置 `NEXT_PUBLIC_AMAP_KEY` 和 `NEXT_PUBLIC_AMAP_SECURITY_CODE`。
 
-原 `.env.local` 未迁入；依赖和构建缓存不纳入版本管理。更多说明见 [管理前台 README](seiko-manage-ui/README.md)。
+原 `.env.local` 未迁入；依赖和构建缓存不纳入版本管理。更多说明见 [管理前台 README](frontend/seiko-manage-ui/README.md)。
 
 ### 7. 启动博客与管理后端（可选）
 
 原 seiko-blog 已拆分为 seiko-blog-service（公开 API，端口 1002）和 seiko-manage-service（管理 API，端口 1003）。两个服务通过 seiko-blog-model 共享缓存 VO，通过 seiko-common 复用基础组件，其余业务模型由各服务独立维护。工作台仍使用端口 1001。
 
-两个博客相关服务共用 seiko_blog 数据库和 Redis 库 10，使后台内容修改能失效公开端缓存；工作台使用独立数据库和 Redis 库。已有博客数据库可以直接复用，初始化及共享上传目录说明见 [博客服务说明](seiko-blog-service/README.md)。sql/seiko_blog.sql 含数据和删表语句，不要对已有数据库直接导入。
+博客与管理服务共用 `seiko_blog` 数据库和 Redis 库 10，管理端修改内容后会清除相应的公开端缓存。已有博客数据库可以直接复用，初始化及共享上传目录说明见 [博客服务说明](backend/seiko-blog-service/README.md)。sql/seiko_blog.sql 含数据和删表语句，不要对已有数据库直接导入。
 
 在仓库根目录执行：
 
 ```powershell
 # 设置 MYSQL_PASSWORD；Redis 需要密码时设置 REDIS_PASSWORD
 # 两服务的 BLOG_UPLOAD_PATH 应设置为相同的绝对目录
-mvn -pl seiko-blog-service,seiko-manage-service -am clean install
+mvn -f backend/pom.xml -pl seiko-blog-service,seiko-manage-service -am clean install
 # 分别在两个终端启动
-mvn -pl seiko-blog-service spring-boot:run "-Dspring-boot.run.profiles=dev"
-mvn -pl seiko-manage-service spring-boot:run "-Dspring-boot.run.profiles=dev"
+mvn -f backend/pom.xml -pl seiko-blog-service spring-boot:run "-Dspring-boot.run.profiles=dev"
+mvn -f backend/pom.xml -pl seiko-manage-service spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
-开发文档：[博客 Swagger UI](http://localhost:1002/swagger-ui.html)、[管理 Swagger UI](http://localhost:1003/swagger-ui.html)。可执行包分别是 seiko-blog-service/target/seiko-blog-service-1.0.0.jar 和 seiko-manage-service/target/seiko-manage-service-1.0.0.jar。完整配置与测试命令见 [博客服务说明](seiko-blog-service/README.md) 和 [管理服务说明](seiko-manage-service/README.md)。
+开发文档：[博客 Swagger UI](http://localhost:1002/swagger-ui.html)、[管理 Swagger UI](http://localhost:1003/swagger-ui.html)。可执行包分别是 backend/seiko-blog-service/target/seiko-blog-service-1.0.0.jar 和 backend/seiko-manage-service/target/seiko-manage-service-1.0.0.jar。完整配置与测试命令见 [博客服务说明](backend/seiko-blog-service/README.md) 和 [管理服务说明](backend/seiko-manage-service/README.md)。
 
 ## 常用命令
 
 ```bash
-# 工作台后端（从仓库根目录运行）
-mvn -pl seiko-work-service -am test
-mvn -pl seiko-work-service -am clean package  # 打包到 seiko-work-service/target/seiko-work-service.jar
+# 所有后端模块（从仓库根目录运行）
+mvn -f backend/pom.xml clean package
 
-# 前端
-npm run dev / build / lint
+# 工作台后端（从仓库根目录运行）
+mvn -f backend/pom.xml -pl seiko-work-service -am test
+mvn -f backend/pom.xml -pl seiko-work-service -am clean package  # 打包到 backend/seiko-work-service/target/seiko-work-service.jar
+
+# 前端（在 frontend 下对应的应用目录运行）
+npm run dev
+npm run build
+npm run lint  # 博客和管理前台
 ```
 
 ## API 概览
@@ -296,6 +306,6 @@ java tools/RotateMailKey.java --self-test
 
 日历缓存日期与泳道索引及网格 JSX；背景复用粒子材质，合并窗口缩放重绘，保留粒子数量、DPR、旋转速度、动画时长和缓动。
 
-在 `seiko-work-ui` 中运行 `npm test`、`npx tsc --noEmit` 和 `npm run build`。请求测试覆盖独立取消、过期响应、用户隔离、写后失效与失败重试；日历测试对照旧算法验证随机数据、跨月、泳道和溢出数量。
+在 `frontend/seiko-work-ui` 中运行 `npm test`、`npx tsc --noEmit` 和 `npm run build`。请求测试覆盖独立取消、过期响应、用户隔离、写后失效与失败重试；日历测试对照旧算法验证随机数据、跨月、泳道和溢出数量。
 
 浏览器隔离预览可先运行 `npm start -- --hostname 127.0.0.1`（工作台端口 3002），再运行 `node tests/preview-fixtures.cjs`，访问 `http://127.0.0.1:3103`。该预览仅使用虚构数据，不连接真实后端或保存业务数据。
