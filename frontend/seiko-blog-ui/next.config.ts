@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   images: {
     unoptimized: true,
+    qualities: [75, 100],
     remotePatterns: [
       {
         protocol: "https",

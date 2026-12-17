@@ -154,6 +154,8 @@ npm run lint
 
 访问 [http://localhost:3001](http://localhost:3001)
 
+如果移动项目目录后首页反复刷新，且 Turbopack 的 panic 日志提示 `Next.js package not found`，请先停止开发服务。在 `frontend/seiko-blog-ui` 下将 `.next/dev/cache/turbopack` 改名备份，再运行 `npm run dev` 重建缓存。
+
 后端 API 默认地址：`http://localhost:1002/api/blog`，可通过环境变量 `NEXT_PUBLIC_API_BASE_URL` 覆盖。
 
 首次运行可复制 `.env.example` 为 `.env.local`，并按需配置 `NEXT_PUBLIC_API_BASE_URL` 与 `NEXT_PUBLIC_AMAP_KEY`（未配置高德 key 时足迹页跳过地图加载）。
