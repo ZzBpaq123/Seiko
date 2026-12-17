@@ -14,6 +14,7 @@ import { loadPostPage } from "@/utils/postPagination";
 import { getPostList } from "@/api/post";
 import type { PostVO } from "@/api/types";
 import Typewriter from "@/components/Typewriter";
+import HomeHeroVideo from "@/components/HomeHeroVideo";
 import NoticeCarousel from "@/components/NoticeCarousel";
 import RunningTime from "@/components/RunningTime";
 import TechSphere from "@/components/TechSphere";
@@ -49,14 +50,15 @@ export default async function Home({
       <section
         className="relative flex h-[70vh] flex-col bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: 'url("/home_bg.jpg")',
+          backgroundImage: 'url("/home_bg_hd.webp")',
         }}
       >
+        <HomeHeroVideo />
         {/* Content */}
         <div className="relative z-10 flex flex-1 items-center justify-center px-4">
           <div className="mx-auto max-w-4xl text-center">
             <p
-              className="inline-block min-h-[1.2em] text-2xl font-medium tracking-wide text-white/95 sm:text-3xl md:text-4xl drop-shadow-lg"
+              className="inline-block min-h-[1.2em] text-[clamp(0.8125rem,4.2vw,2.25rem)] font-medium tracking-wide text-white drop-shadow-[0_2px_5px_rgba(27,20,67,0.65)]"
               style={{ fontFamily: "var(--font-zcool-kuaile)" }}
             >
               <Typewriter
