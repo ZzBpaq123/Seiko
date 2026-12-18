@@ -132,6 +132,16 @@ a {
   animation: cursor-blink 0.8s ease-in-out infinite;
 }
 
+/* 重复同一张透明波浪图，用页面底色填充，避免深色主题下的白边。 */
+.banner-wave {
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  background: var(--page-background);
+  mask-size: 50% 100%;
+  mask-repeat: repeat-x;
+}
+
 /* Wave Animation */
 @keyframes wave {
   0% {
@@ -190,8 +200,55 @@ a {
   animation: scroll-up 12s linear infinite;
 }
 
+.animate-scroll-up[data-playing="false"],
 .animate-scroll-up:hover {
   animation-play-state: paused;
+}
+
+@keyframes tech-rotation {
+  from { transform: rotate3d(0.22, 0.48, 0, 0turn); }
+  to { transform: rotate3d(0.22, 0.48, 0, 1turn); }
+}
+
+.tech-sphere {
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: tech-rotation 12s linear infinite;
+}
+
+.tech-sphere a {
+  animation: tech-rotation 12s linear infinite reverse;
+  animation-play-state: inherit;
+}
+
+.tech-sphere:is([data-playing="false"], :hover, :focus-within) {
+  animation-play-state: paused;
+}
+
+@keyframes tag-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.tag-progress {
+  transform-origin: left;
+  animation: tag-progress 0.8s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .animate-scroll-up,
+  .animate-wave-slow,
+  .animate-wave-fast,
+  .animate-swing-slow,
+  .animate-swing-medium,
+  .animate-swing-fast,
+  .tech-sphere,
+  .tech-sphere a,
+  .tag-progress {
+    animation: none;
+  }
 }
 
 /* Prose styles for markdown content */

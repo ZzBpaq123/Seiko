@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useAnimationVisibility } from "@/hooks/useAnimationVisibility";
 
 interface RunningTimeProps {
   startDate: string;
@@ -34,40 +35,29 @@ export default function RunningTime({ startDate }: RunningTimeProps) {
     minutes: 0,
     seconds: 0,
   });
-  const rafRef = useRef<number>(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const { ref, visible, reducedMotion } = useAnimationVisibility<HTMLDivElement>();
+  const animationStart = useRef<number | null>(null);
 
   useEffect(() => {
-    const start = new Date(startDate);
-    const targetSeconds = Math.floor((Date.now() - start.getTime()) / 1000);
-    const animStart = performance.now();
+    if (!visible) return;
+    const start = new Date(startDate).getTime();
+    const elapsed = () => Math.max(0, Math.floor((Date.now() - start) / 1000));
+    animationStart.current ??= performance.now();
+    const origin = animationStart.current;
+    let timer: ReturnType<typeof setTimeout>;
 
-    function animate(now: number) {
-      const progress = Math.min((now - animStart) / ANIM_DURATION, 1);
-      const eased = easeOutExpo(progress);
-      setTime(secondsToTime(Math.floor(targetSeconds * eased)));
-
-      if (progress < 1) {
-        rafRef.current = requestAnimationFrame(animate);
-      } else {
-        intervalRef.current = setInterval(() => {
-          setTime(
-            secondsToTime(Math.floor((Date.now() - start.getTime()) / 1000)),
-          );
-        }, 1000);
-      }
+    function tick() {
+      const progress = reducedMotion ? 1 : Math.min((performance.now() - origin) / ANIM_DURATION, 1);
+      setTime(secondsToTime(Math.floor(elapsed() * easeOutExpo(progress))));
+      timer = setTimeout(tick, progress < 1 ? 50 : 1000);
     }
 
-    rafRef.current = requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(rafRef.current);
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [startDate]);
+    timer = setTimeout(tick, 0);
+    return () => clearTimeout(timer);
+  }, [visible, reducedMotion, startDate]);
 
   return (
-    <div className="text-center">
+    <div ref={ref} className="text-center tabular-nums">
       <div className="flex items-center justify-center gap-1 text-2xl font-bold text-zinc-900 dark:text-zinc-100">
         <span>{time.days}</span>
         <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">

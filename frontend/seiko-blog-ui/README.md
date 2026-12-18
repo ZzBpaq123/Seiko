@@ -1,6 +1,6 @@
 # Seiko Blog UI
 
-Seiko Blog 的公开前台，基于 Next.js 16 + React 19 构建，采用 App Router，数据驱动页面使用 SSG/ISR（`revalidate = 3600`，整页缓存 1 小时）。页面在构建或按需渲染时从 Spring Boot 后端 `/api/blog/**` 获取数据，部分交互组件在客户端按需请求。支持亮 / 暗双主题，并跟随系统偏好。
+Seiko Blog 的公开前台，基于 Next.js 16 + React 19 构建，采用 App Router。首页、文章列表、标签页和文章详情按请求渲染，部分展示页使用 ISR。页面在构建或按需渲染时从 Spring Boot 后端 `/api/blog/**` 获取数据，部分交互组件在客户端按需请求。支持亮 / 暗双主题，并跟随系统偏好。
 
 ## 技术栈
 
@@ -19,21 +19,21 @@ Seiko Blog 的公开前台，基于 Next.js 16 + React 19 构建，采用 App Ro
 
 ### 核心功能
 
-- 70vh Hero 全屏背景，打字机动画 + 双层波浪动画（CSS `translateX` 无缝循环）
+- 70vh 高清循环视频背景（静音播放，离屏暂停，减少动态效果时显示封面），打字机动画 + 双层波浪动画（CSS `translateX` 无缝循环）
 - 通知公告轮播，支持图片 / 渐变背景，hover 暂停
 - 侧边栏个人资料卡 + 网站运行时间（实时秒级）
 - 首页推荐文章（3 篇）+ 文章分页（每页 6 篇）；文章列表页每页 8 篇
 - 智能导航栏：滚动隐藏 / 显示，首页透明背景，下拉菜单，移动端汉堡菜单
 - 响应式布局，亮 / 暗主题跟随系统偏好
 - 文章标签系统 + 阅读时间估算
-- 数据驱动页面 ISR 缓存 1 小时，与后端阅读量回刷周期对齐
+- 首页首屏和文章列表分开渲染，首批推荐复用第一页文章，侧栏技术球和最新评论接近视口时加载
 - 404 页面与平滑滚动、隐藏滚动条
 
 ### 页面
 
-- **首页 `/`** - Hero + 公告轮播 + 推荐 / 分页文章 + 侧边栏（运行时间、3D 技术球、标签云、最新评论）
-- **文章列表 `/blog`** - 文章分页列表，支持按标签筛选
-- **文章详情 `/blog/[slug]`** - ISR 按需渲染，Markdown 渲染、目录（TOC）、AI 总结、评论区（邮箱验证码）、阅读悬浮按钮
+- **首页 `/`** - Hero + 公告轮播 + 推荐 / 分页文章 + 侧边栏（运行时间、3D 技术球、最新评论）
+- **文章列表 `/blog` 与标签页 `/tag/[tag]`** - 文章分页列表，支持按标签筛选和加载失败重试
+- **文章详情 `/blog/[slug]`** - 按需渲染，Markdown 渲染、目录（TOC）、AI 总结、评论区（邮箱验证码）、阅读悬浮按钮
 - **关于我 `/about/myself`** - 全屏水平滑动四屏交互页：Hero、活跃度日历热力图（GitHub 风格 52 周）、个人介绍、作品展示；支持滚轮 / 方向键 / 右侧指示器切换
 - **足迹 `/footprint`** - 高德地图展示旅行足迹，支持国内 / 国际筛选
 - **相册 `/gallery`** - 星空入场动画 → 选择相册 → 照片网格（分阶段交互动画 + 图片灯箱）
@@ -41,8 +41,8 @@ Seiko Blog 的公开前台，基于 Next.js 16 + React 19 构建，采用 App Ro
 
 ### 数据获取方式
 
-- **服务端页面**：在构建 / 按需渲染时调用 API，`.catch(() => [])` 降级，后端不可达时页面仍可构建
-- **客户端组件**：公告、相册照片、评论列表、发表评论（含邮箱验证码）等在客户端请求
+- **服务端页面**：首页、文章列表和标签页用 Suspense 分区加载。接口暂时不可用时可在当前页重试
+- **客户端组件**：相册照片、评论列表、发表评论（含邮箱验证码）等在客户端请求
 
 ## 项目结构
 
@@ -50,14 +50,14 @@ Seiko Blog 的公开前台，基于 Next.js 16 + React 19 构建，采用 App Ro
 seiko-blog-ui/
 ├── src/
 │   ├── app/                          # App Router 路由
-│   │   ├── page.tsx                  # 首页（ISR，推荐 + 分页）
+│   │   ├── page.tsx                  # 首页（推荐 + 分页）
 │   │   ├── layout.tsx                # 根布局（字体、Header、Footer、metadata）
 │   │   ├── globals.css               # 主题变量、自定义动画、工具类
 │   │   ├── not-found.tsx             # 404 页面
 │   │   ├── favicon.ico
 │   │   ├── blog/
-│   │   │   ├── page.tsx              # 文章列表（分页，每页 8 篇，ISR）
-│   │   │   └── [slug]/page.tsx       # 文章详情（ISR，Markdown、TOC、评论）
+│   │   │   ├── page.tsx              # 文章列表（分页，每页 8 篇）
+│   │   │   └── [slug]/page.tsx       # 文章详情（Markdown、TOC、评论）
 │   │   ├── about/myself/             # 关于我（四屏滑页交互）
 │   │   │   ├── page.tsx              # 页面入口（metadata）
 │   │   │   ├── MyselfClient.tsx      # 滑屏容器（滚轮 / 键盘 / 指示器）
@@ -150,6 +150,10 @@ npm start
 
 # 代码检查
 npm run lint
+npx tsc --noEmit
+
+# 分页测试使用 Node.js 原生 TypeScript 支持，建议 Node.js 22.18+ 或 24+
+npm test
 ```
 
 访问 [http://localhost:3001](http://localhost:3001)
@@ -166,11 +170,11 @@ npm run lint
 
 | 数据 | API 模块 | 主要方法 | 获取时机 |
 |------|---------|---------|---------|
-| 文章列表 / 详情 | `src/api/post.ts` | `getPostList()`, `getPostBySlug()` | SSG / ISR 构建时 |
+| 文章列表 / 详情 | `src/api/post.ts` | `getPostList()`, `getPostBySlug()` | 服务端按请求渲染 |
 | 足迹 | `src/api/footprint.ts` | `getFootprintList()` | SSG / ISR 构建时 |
 | 相册列表 | `src/api/photo.ts` | `getAlbumList()` | SSG / ISR 构建时 |
 | 相册照片 | `src/api/photo.ts` | `getPhotosByAlbumId()` | 客户端（选择相册后） |
-| 公告 | `src/api/notice.ts` | `getEnabledNoticeList()` | 客户端 |
+| 公告 | `src/api/notice.ts` | `getEnabledNoticeList()` | 首页服务端按请求渲染 |
 | 书籍 | `src/api/book.ts` | `getBookList()` | SSG / ISR 构建时 |
 | 电影 | `src/api/movie.ts` | `getMovieList()` | SSG / ISR 构建时 |
 | 评论列表 | `src/api/comment.ts` | `getCommentList()`, `getCommentsByPostId()` | 客户端 |
@@ -194,8 +198,8 @@ npm run lint
 | 配置项 | 位置 | 说明 |
 |--------|------|------|
 | 网站起始日期 | `src/app/page.tsx` `SITE_START_DATE` | 运行时间计算起点（默认 `2026-01-01`） |
-| 首页每页文章数 | `src/app/page.tsx` `PAGE_SIZE` | 默认 6 |
-| 文章列表每页文章数 | `src/app/blog/page.tsx` `PAGE_SIZE` | 默认 8 |
+| 首页每页文章数 | `src/utils/postPagination.ts` `loadHomePosts` | 默认 6 |
+| 文章列表每页文章数 | `src/app/blog/BlogListing.tsx` `PAGE_SIZE` | 默认 8 |
 | 最新评论展示条数 | `src/components/LatestComments.tsx` `MAX_DISPLAY` | 默认 5 |
 | 个人资料 | `src/app/page.tsx` 侧边栏区域 | 名称、简介、社交链接 |
 | 网站元数据 | `src/app/layout.tsx` `metadata` | 标题、描述、SEO |
@@ -212,7 +216,7 @@ npm run build
 # 输出目录: .next/
 ```
 
-数据驱动页面使用 ISR，页面首次访问时按需渲染并缓存 1 小时；构建 / 运行期间后端 API 不可达时页面数据为空（已做 `.catch()` 降级，构建不会失败）。
+构建输出中的 `ƒ` 表示按请求渲染，带有 `Revalidate` 的静态页面按指定间隔重新生成。
 
 ## 已知问题与待办
 

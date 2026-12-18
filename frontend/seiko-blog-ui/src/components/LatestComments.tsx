@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAnimationVisibility } from "@/hooks/useAnimationVisibility";
 import { getCommentList } from "@/api/comment";
 import type { CommentVO } from "@/api/types";
 
 const MAX_DISPLAY = 5;
 
 export default function LatestComments() {
+  const { ref, playing } = useAnimationVisibility<HTMLDivElement>();
   const [comments, setComments] = useState<CommentVO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -34,39 +36,24 @@ export default function LatestComments() {
     };
   }, []);
 
-  if (loading) {
+  if (loading || error || comments.length === 0) {
     return (
-      <div className="flex h-[220px] items-center justify-center text-xs text-zinc-400">
-        加载中...
+      <div ref={ref} className="flex h-[220px] items-center justify-center text-xs text-zinc-400">
+        {loading ? "正在加载…" : error ? "评论加载失败" : "暂无评论"}
       </div>
     );
   }
 
-  if (error) {
-    return (
-      <div className="flex h-[220px] items-center justify-center text-xs text-zinc-400">
-        评论加载失败
-      </div>
-    );
-  }
-
-  if (comments.length === 0) {
-    return (
-      <div className="flex h-[220px] items-center justify-center text-xs text-zinc-400">
-        暂无评论
-      </div>
-    );
-  }
-
-  const displayComments = [...comments, ...comments];
+  const displayComments = comments.length > 2 ? [...comments, ...comments] : comments;
 
   return (
-    <div className="overflow-hidden" style={{ height: "220px" }}>
-      <div className="animate-scroll-up">
+    <div ref={ref} className="h-[220px] overflow-hidden motion-reduce:overflow-y-auto">
+      <div className={comments.length > 2 ? "animate-scroll-up flow-root" : ""} data-playing={playing}>
         {displayComments.map((comment, i) => (
           <div
             key={`${comment.id}-${i}`}
-            className="mb-3 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/60"
+            aria-hidden={i >= comments.length}
+            className="mb-3 rounded-xl bg-zinc-50 p-3 aria-hidden:motion-reduce:hidden dark:bg-zinc-800/60"
           >
             <div className="flex items-center gap-2 mb-1.5">
               <div

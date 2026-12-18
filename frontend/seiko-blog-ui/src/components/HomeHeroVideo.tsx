@@ -1,45 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useAnimationVisibility } from "@/hooks/useAnimationVisibility";
 
 export default function HomeHeroVideo() {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const { ref, playing } = useAnimationVisibility<HTMLVideoElement>();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video || failed) return;
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
-    const updatePlayback = () => {
-      if (!visible || document.hidden || reduceMotion.matches) {
-        video.pause();
-      } else {
-        // 自动播放被拦截时保留封面。
-        void video.play().catch(() => {});
-      }
-    };
-
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      updatePlayback();
-    });
-    observer.observe(video);
-    reduceMotion.addEventListener("change", updatePlayback);
-    document.addEventListener("visibilitychange", updatePlayback);
-    return () => {
-      observer.disconnect();
-      reduceMotion.removeEventListener("change", updatePlayback);
-      document.removeEventListener("visibilitychange", updatePlayback);
-    };
-  }, [failed]);
+    const video = ref.current;
+    if (!video || !playing || failed) return;
+    // 自动播放被拦截时保留封面。
+    void video.play().catch(() => {});
+    return () => video.pause();
+  }, [ref, playing, failed]);
 
   if (failed) return null;
 
   return (
     <video
-      ref={videoRef}
+      ref={ref}
       className="pointer-events-none absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
       src="/home_bg_hd.mp4"
       poster="/home_bg_hd.webp"

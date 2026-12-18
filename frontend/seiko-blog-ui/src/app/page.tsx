@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,27 +9,23 @@ import {
   Sparkles,
   MessageSquare,
 } from "lucide-react";
-import PostCard from "@/components/PostCard";
-import PostPagination from "@/components/PostPagination";
-import { loadPostPage } from "@/utils/postPagination";
+import BannerWaves from "@/components/BannerWaves";
+import PostList, { PostsLoading } from "@/components/PostList";
+import { loadHomePosts } from "@/utils/postPagination";
+import { getEnabledNoticeList } from "@/api/notice";
 import { getPostList } from "@/api/post";
 import type { PostVO } from "@/api/types";
 import Typewriter from "@/components/Typewriter";
 import HomeHeroVideo from "@/components/HomeHeroVideo";
 import NoticeCarousel from "@/components/NoticeCarousel";
 import RunningTime from "@/components/RunningTime";
-import TechSphere from "@/components/TechSphere";
-import LatestComments from "@/components/LatestComments";
+import SidebarWidget from "@/components/SidebarWidget";
 
 export const metadata: Metadata = {
   title: "首页 - Seiko Blog",
   description: "Seiko 的个人博客首页，分享技术、生活与思考",
 };
 
-// ISR：整页缓存 1 小时，与后端阅读量刷库周期对齐
-export const revalidate = 3600;
-
-const PAGE_SIZE = 6;
 const SITE_START_DATE = "2026-01-01";
 
 export default async function Home({
@@ -37,12 +34,7 @@ export default async function Home({
   searchParams: Promise<{ page?: string | string[] }>;
 }) {
   const { page } = await searchParams;
-  const [recommendRes, articlePage] = await Promise.all([
-    getPostList({ page: 1, size: 3 }).catch(() => null),
-    loadPostPage(page, PAGE_SIZE, getPostList).catch(() => null),
-  ]);
-  const recommendPosts = recommendRes?.records ?? [];
-  const pagePosts = articlePage?.result.records ?? [];
+  const { articles, recommendations } = loadHomePosts(page, getPostList);
 
   return (
     <div className="-mt-14 min-h-screen">
@@ -57,7 +49,7 @@ export default async function Home({
         {/* Content */}
         <div className="relative z-10 flex flex-1 items-center justify-center px-4">
           <div className="mx-auto max-w-4xl text-center">
-            <p
+            <h1
               className="inline-block min-h-[1.2em] text-[clamp(0.8125rem,4.2vw,2.25rem)] font-medium tracking-wide text-white drop-shadow-[0_2px_5px_rgba(27,20,67,0.65)]"
               style={{ fontFamily: "var(--font-zcool-kuaile)" }}
             >
@@ -67,64 +59,16 @@ export default async function Home({
                 deletingSpeed={100}
                 pauseDuration={2500}
               />
-            </p>
+            </h1>
           </div>
         </div>
 
-        {/* Banner Waves at Bottom */}
-        <div className="relative z-10 w-full leading-0 overflow-hidden">
-          {/* 底层波浪 - 慢速 */}
-          <div className="animate-wave-slow flex w-[200%]">
-            <Image
-              src="/bannerWave2.png"
-              alt=""
-              width={1920}
-              height={200}
-              quality={100}
-              className="block w-1/2 h-20"
-              priority
-              unoptimized
-            />
-            <Image
-              src="/bannerWave2.png"
-              alt=""
-              width={1920}
-              height={200}
-              quality={100}
-              className="block w-1/2 h-20"
-              priority
-              unoptimized
-            />
-          </div>
-          {/* 上层波浪 - 快速 */}
-          <div className="absolute bottom-0 left-0 flex w-[200%] animate-wave-fast">
-            <Image
-              src="/bannerWave1.png"
-              alt=""
-              width={1920}
-              height={200}
-              quality={100}
-              className="block w-1/2 h-20"
-              priority
-              unoptimized
-            />
-            <Image
-              src="/bannerWave1.png"
-              alt=""
-              width={1920}
-              height={200}
-              quality={100}
-              className="block w-1/2 h-20"
-              priority
-              unoptimized
-            />
-          </div>
-        </div>
+        <BannerWaves className="h-20" />
 
         {/* Scroll Down Indicator */}
         <a
           href="#posts"
-          className="absolute bottom-24 left-1/2 z-30 -translate-x-1/2 animate-bounce"
+          className="absolute bottom-24 left-1/2 z-30 -translate-x-1/2 motion-safe:animate-bounce"
           aria-label="向下滚动"
         >
           <ChevronDown className="h-8 w-8 text-white drop-shadow-lg" />
@@ -202,32 +146,14 @@ export default async function Home({
         </div>
 
         <div className="relative mx-auto max-w-6xl">
-          <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
-            {/* Left Column - Notice & Posts */}
-            <div className="space-y-8">
-              {/* Notice Section */}
-              <div>
-                <NoticeCarousel />
-              </div>
-
-              {/* Posts Section */}
-              <div>
-                {!articlePage ? (
-                  <p role="alert" className="py-8 text-center text-zinc-600 dark:text-zinc-300">文章暂时无法加载，请稍后刷新重试。</p>
-                ) : pagePosts.length > 0 ? (
-                  <div className="grid gap-6">
-                    {pagePosts.map((post, i) => (
-                      <PostCard key={post.slug} post={post} index={i} />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-center text-zinc-500 dark:text-zinc-400">
-                    暂无文章
-                  </p>
-                )}
-
-                {articlePage && <PostPagination page={articlePage.page} pages={articlePage.result.pages} hrefForPage={(page) => "/?page=" + page + "#posts"} />}
-              </div>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+            <div className="min-w-0 space-y-8">
+              <Suspense fallback={<div className="h-28 rounded-2xl bg-zinc-100 dark:bg-zinc-900" />}>
+                <HomeNotices />
+              </Suspense>
+              <Suspense fallback={<PostsLoading />}>
+                <PostList articles={articles} path="/" />
+              </Suspense>
             </div>
 
             {/* Right Column - Profile Card & Running Days */}
@@ -338,32 +264,9 @@ export default async function Home({
                   <Sparkles className="h-4 w-4 text-emerald-400" />
                   <span className="text-base text-emerald-400">推荐文章</span>
                 </div>
-                <div className="space-y-3">
-                  {recommendPosts.map((post: PostVO) => (
-                    <Link
-                      key={post.slug}
-                      href={`/blog/${post.slug}`}
-                      className="group relative block h-24 overflow-hidden rounded-xl"
-                    >
-                      {/* 封面图 */}
-                      {post.cover ? (
-                        <Image
-                          src={post.cover}
-                          alt={post.title}
-                          fill
-                          className="object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="absolute inset-0 bg-linear-to-br from-zinc-300 to-zinc-400 dark:from-zinc-700 dark:to-zinc-600" />
-                      )}
-                      {/* 底部渐变遮罩 + 标题 */}
-                      <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
-                      <span className="absolute bottom-0 left-0 right-0 px-3 py-2 text-xs font-medium text-white line-clamp-2 leading-snug">
-                        {post.title}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
+                <Suspense fallback={null}>
+                  <RecommendedPosts posts={recommendations} />
+                </Suspense>
               </div>
 
               {/* Latest Comments Card */}
@@ -372,17 +275,52 @@ export default async function Home({
                   <MessageSquare className="h-4 w-4 text-indigo-300" />
                   <span className="text-base text-indigo-300">最新评论</span>
                 </div>
-                <LatestComments />
+                <SidebarWidget name="comments" />
               </div>
 
               {/* Tech Sphere Card */}
               <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                <TechSphere />
+                <SidebarWidget name="techs" />
               </div>
             </aside>
           </div>
         </div>
       </section>
+    </div>
+  );
+}
+
+async function HomeNotices() {
+  const notices = await getEnabledNoticeList().catch(() => []);
+  return notices.length > 0 ? <NoticeCarousel notices={notices} /> : null;
+}
+
+async function RecommendedPosts({ posts }: { posts: Promise<PostVO[]> }) {
+  const list = await posts;
+  if (!list.length) return <p className="text-sm text-zinc-500 dark:text-zinc-400">暂无推荐</p>;
+
+  return (
+    <div className="space-y-3">
+      {list.map((post) => (
+        <Link
+          key={post.slug}
+          href={`/blog/${post.slug}`}
+          className="group relative block h-24 overflow-hidden rounded-xl bg-zinc-700"
+        >
+          {post.cover && (
+            <Image
+              src={post.cover}
+              alt=""
+              fill
+              className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
+            />
+          )}
+          <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent" />
+          <span className="absolute inset-x-3 bottom-2 line-clamp-2 text-xs font-medium leading-snug text-white">
+            {post.title}
+          </span>
+        </Link>
+      ))}
     </div>
   );
 }

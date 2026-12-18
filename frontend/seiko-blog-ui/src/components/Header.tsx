@@ -262,7 +262,7 @@ export default function Header({ overlayMode = false }: HeaderProps) {
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-10">
+          <nav className="hidden md:flex items-center gap-5 lg:gap-10">
             {navItems.map((item) => (
               <div
                 key={item.href}
@@ -353,7 +353,8 @@ export default function Header({ overlayMode = false }: HeaderProps) {
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className={`md:hidden p-2 ${mobileBtnColor}`}
-            aria-label="Toggle menu"
+            aria-label={isMenuOpen ? "关闭导航菜单" : "打开导航菜单"}
+            aria-expanded={isMenuOpen}
           >
             {isMenuOpen ? (
               <X className="h-6 w-6" />

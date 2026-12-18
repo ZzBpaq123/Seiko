@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useState } from "react";
+import { useAnimationVisibility } from "@/hooks/useAnimationVisibility";
 
 interface TypewriterProps {
   text: string;
@@ -15,71 +16,25 @@ export default function Typewriter({
   deletingSpeed = 80,
   pauseDuration = 1500,
 }: TypewriterProps) {
-  const [displayText, setDisplayText] = useState("");
-  const [phase, setPhase] = useState<"typing" | "paused" | "deleting">(
-    "typing",
-  );
-  const [index, setIndex] = useState(0);
-
-  const reset = useCallback(() => {
-    setIndex(0);
-    setDisplayText("");
-    setPhase("typing");
-  }, []);
+  const { ref, playing } = useAnimationVisibility<HTMLSpanElement>();
+  const [step, setStep] = useState(0);
+  const length = text.length;
+  const count = step <= length ? step : length * 2 - step;
 
   useEffect(() => {
-    let rafId: number;
-    let lastTime = 0;
-    let accumulatedTime = 0;
-
-    const animate = (currentTime: number) => {
-      if (lastTime === 0) lastTime = currentTime;
-      const deltaTime = currentTime - lastTime;
-      lastTime = currentTime;
-
-      accumulatedTime += deltaTime;
-
-      const currentSpeed =
-        phase === "typing"
-          ? typingSpeed
-          : phase === "deleting"
-            ? deletingSpeed
-            : pauseDuration;
-
-      if (accumulatedTime >= currentSpeed) {
-        accumulatedTime = 0;
-
-        if (phase === "typing") {
-          if (index < text.length) {
-            setDisplayText(text.slice(0, index + 1));
-            setIndex((prev) => prev + 1);
-          } else {
-            setPhase("paused");
-          }
-        } else if (phase === "paused") {
-          setPhase("deleting");
-        } else if (phase === "deleting") {
-          if (index > 0) {
-            setDisplayText(text.slice(0, index - 1));
-            setIndex((prev) => prev - 1);
-          } else {
-            reset();
-          }
-        }
-      }
-
-      rafId = requestAnimationFrame(animate);
-    };
-
-    rafId = requestAnimationFrame(animate);
-
-    return () => cancelAnimationFrame(rafId);
-  }, [text, typingSpeed, deletingSpeed, pauseDuration, phase, index, reset]);
+    if (!playing || !length) return;
+    const delay = step === length ? pauseDuration : step < length ? typingSpeed : deletingSpeed;
+    const timer = setTimeout(() => setStep((step + 1) % (length * 2)), delay);
+    return () => clearTimeout(timer);
+  }, [playing, length, step, typingSpeed, deletingSpeed, pauseDuration]);
 
   return (
-    <span className="inline-flex h-[1.2em] items-center">
-      <span className="whitespace-nowrap">{displayText}</span>
-      <span className="animate-cursor-blink ml-1 inline-block h-[1em] w-[3px] bg-current"></span>
+    <span ref={ref} className="inline-flex min-h-[1.2em] items-center">
+      <span className="motion-safe:sr-only">{text}</span>
+      <span aria-hidden="true" className="whitespace-nowrap motion-reduce:hidden">
+        {text.slice(0, count)}
+        <span className="animate-cursor-blink ml-1 inline-block h-[1em] w-[3px] bg-current align-middle" />
+      </span>
     </span>
   );
 }
