@@ -80,68 +80,70 @@ export default async function Home({
         id="posts"
         className="relative overflow-hidden px-4 py-10"
       >
-        {/* Decorative Hanging Elements - Macaron Colors */}
-        <div className="pointer-events-none absolute inset-0 hidden lg:block">
-          {/* Left side decorations - spread out vertically */}
-          <div className="absolute left-[13%] top-4 origin-top animate-swing-slow">
-            <div className="h-20 w-px bg-linear-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
-            <div className="-ml-2 mt-0 h-4 w-4 rounded-full bg-macaron-pink shadow-lg" />
+        {/* 宽屏时挂件沿卡片两侧排列，给摆动留出空间。窄屏时使用卡片上方已有的留白。 */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 hidden h-10 grid-cols-2 lg:grid xl:h-full xl:grid-cols-[1fr_var(--container-6xl)_1fr]"
+        >
+          <div className="relative xl:mx-6">
+            <div className="absolute left-[70%] w-px max-xl:bottom-2.5 xl:top-4 animate-swing-slow">
+              <div className="h-20 w-px bg-linear-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
+              <div className="-ml-2 mt-0 h-4 w-4 rounded-full bg-macaron-pink shadow-lg" />
+            </div>
+            <div className="absolute left-[30%] w-px max-xl:bottom-1.5 xl:top-30 animate-swing-medium">
+              <div className="h-28 w-px bg-linear-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
+              <svg
+                className="-ml-3 mt-0 h-6 w-6 text-macaron-peach drop-shadow-lg"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            </div>
+            <div className="absolute left-[10%] w-px max-xl:bottom-3 xl:top-68 animate-swing-slow">
+              <div className="h-24 w-px bg-linear-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
+              <div className="-ml-2.5 mt-0 h-5 w-5 rounded-full bg-macaron-mint shadow-lg" />
+            </div>
+            <div className="absolute left-[50%] w-px max-xl:bottom-1.5 xl:top-100 animate-swing-fast">
+              <div className="h-16 w-px bg-linear-to-t from-zinc-200 to-transparent dark:from-zinc-800" />
+              <div className="-ml-1.5 mt-0 h-3 w-3 rounded-full bg-macaron-coral shadow-md" />
+            </div>
           </div>
-          <div className="absolute left-[9%] top-28 origin-top animate-swing-medium">
-            <div className="h-28 w-px bg-linear-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
-            <svg
-              className="-ml-3 mt-0 h-6 w-6 text-macaron-peach drop-shadow-lg"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
-          </div>
-          <div className="absolute left-[5%] top-56 origin-top animate-swing-slow">
-            <div className="h-24 w-px bg-linear-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
-            <div className="-ml-2.5 mt-0 h-5 w-5 rounded-full bg-macaron-mint shadow-lg" />
-          </div>
-
-          {/* Right side decorations - spread out vertically */}
-          <div className="absolute right-[3%] top-8 origin-top animate-swing-medium">
-            <div className="h-24 w-px bg-gradient-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
-            <svg
-              className="-ml-3 mt-0 h-6 w-6 text-macaron-sage drop-shadow-lg"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
-          </div>
-          <div className="absolute right-[10%] top-36 origin-top animate-swing-slow">
-            <div className="h-20 w-px bg-linear-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
-            <div className="-ml-2 mt-0 h-4 w-4 rounded-full bg-macaron-lime shadow-lg" />
-          </div>
-          <div className="absolute right-[6%] top-64 origin-top animate-swing-medium">
-            <div className="h-28 w-px bg-linear-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
-            <svg
-              className="-ml-2.5 mt-0 h-5 w-5 text-macaron-lavender drop-shadow-lg"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
-          </div>
-
-          {/* Additional floating elements - more spread out */}
-          <div className="absolute left-[10%] top-80 origin-top animate-swing-fast">
-            <div className="h-16 w-px bg-linear-to-t from-zinc-200 to-transparent dark:from-zinc-800" />
-            <div className="-ml-1.5 mt-0 h-3 w-3 rounded-full bg-macaron-coral shadow-md" />
-          </div>
-          <div className="absolute right-[12%] top-96 origin-top animate-swing-fast">
-            <div className="h-18 w-px bg-linear-to-t from-zinc-200 to-transparent dark:from-zinc-800" />
-            <svg
-              className="-ml-2 mt-0 h-4 w-4 text-macaron-rose drop-shadow-md"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
+          <div className="relative xl:col-start-3 xl:mx-6">
+            <div className="absolute right-[10%] w-px max-xl:bottom-2 xl:top-8 animate-swing-medium">
+              <div className="h-24 w-px bg-gradient-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
+              <svg
+                className="-ml-3 mt-0 h-6 w-6 text-macaron-sage drop-shadow-lg"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            </div>
+            <div className="absolute right-[50%] w-px max-xl:bottom-3 xl:top-42 animate-swing-slow">
+              <div className="h-20 w-px bg-linear-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
+              <div className="-ml-2 mt-0 h-4 w-4 rounded-full bg-macaron-lime shadow-lg" />
+            </div>
+            <div className="absolute right-[30%] w-px max-xl:bottom-1.5 xl:top-70 animate-swing-medium">
+              <div className="h-28 w-px bg-linear-to-t from-zinc-300 to-transparent dark:from-zinc-700" />
+              <svg
+                className="-ml-2.5 mt-0 h-5 w-5 text-macaron-lavender drop-shadow-lg"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            </div>
+            <div className="absolute right-[70%] w-px max-xl:bottom-2 xl:top-108 animate-swing-fast">
+              <div className="h-18 w-px bg-linear-to-t from-zinc-200 to-transparent dark:from-zinc-800" />
+              <svg
+                className="-ml-2 mt-0 h-4 w-4 text-macaron-rose drop-shadow-md"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            </div>
           </div>
         </div>
 
