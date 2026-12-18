@@ -128,10 +128,10 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post> implements Po
 
     @Override
     public Page<PostVO> getPostsByTag(String tag, long page, long size) {
-        // 先获取该标签下的所有文章ID
-        Page<PostVO> voPage = new Page<>(page, size);
-        // TODO: 通过标签筛选文章（需要联表查询）
-        return voPage;
+        if (tag == null || tag.isBlank()) {
+            return new Page<>(page, size);
+        }
+        return getPostList(page, size, true, null, tag);
     }
 
     @Override
