@@ -221,7 +221,9 @@ a {
   animation-play-state: inherit;
 }
 
-.tech-sphere:is([data-playing="false"], :hover, :focus-within) {
+/* 鼠标经过时保持旋转，键盘导航时固定图标，方便选择链接。 */
+.tech-sphere[data-playing="false"],
+.tech-sphere:has(a:focus-visible) {
   animation-play-state: paused;
 }
 
